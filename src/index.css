@@ -2292,7 +2292,14 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * 줄 높이를 칸마다 고정하고 안쪽 글자는 line-height 1로 두어, 글자 크기가 달라도(빨간 TTL, 작은 판정 글) 행 높이와 바닥선이 같다.
+ * 숫자 열은 너비를 같게 해 오른쪽 끝이 같은 간격으로 서고, 남는 폭은 엔드포인트 열이 가진다.
+ */
 .demo__table {
+  --demo-num-col: 5.5rem;
+  --demo-gap: 16px;
+  --demo-edge: 24px;
   width: 100%;
   font-size: 0.875rem;
   border-collapse: collapse;
@@ -2301,19 +2308,35 @@ code {
 
 .demo__table th,
 .demo__table td {
-  padding: 16px 0 16px 16px;
+  width: var(--demo-num-col);
+  padding: 16px 0 16px var(--demo-gap);
+  line-height: 1.5rem;
   text-align: right;
   white-space: nowrap;
+  vertical-align: baseline;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
 
+/* 엔드포인트 열은 남는 폭을 다 쓴다. 아주 좁은 화면에서는 표가 넘치지 않게 끝을 줄임표로 줄인다 */
 .demo__table th:first-child {
-  padding-left: 24px;
+  width: auto;
+  max-width: 0;
+  padding-left: var(--demo-edge);
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
 }
 
+/* 마지막 열은 바깥 여백만큼 넓혀 글자 폭은 다른 숫자 열과 같게 한다 */
 .demo__table tr > :last-child {
-  padding-right: 24px;
+  width: calc(var(--demo-num-col) + var(--demo-edge));
+  padding-right: var(--demo-edge);
+}
+
+.demo__table code,
+.demo__ttl,
+.demo__verdict {
+  line-height: 1;
 }
 
 .demo__table thead th {
@@ -2842,12 +2865,19 @@ code.how__sample {
     display: none;
   }
 
-  .demo__table th:first-child {
-    padding-left: 16px;
+  .demo__table {
+    --demo-num-col: 4.25rem;
+    --demo-gap: 8px;
+    --demo-edge: 16px;
+  }
+
+  .demo__table tbody th code {
+    font-size: 0.75rem;
   }
 
   .demo__table tr > :nth-child(3) {
-    padding-right: 16px;
+    width: calc(var(--demo-num-col) + var(--demo-edge));
+    padding-right: var(--demo-edge);
   }
 
   .demo__summary,
