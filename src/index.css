@@ -2123,8 +2123,12 @@ code {
  * 같은 예시를 여러 번 되풀이하지 않는다. 카드 상자 대신 구분선으로 나눈다. */
 
 .landing {
-  --landing-max: 1180px;
-  --landing-pad: max(24px, calc((100% - var(--landing-max)) / 2));
+  /* 헤더바·바닥글은 화면 양 끝에서 이 여백만 두고 붙는다 */
+  --landing-edge: clamp(24px, 2.5vw, 48px);
+  /* 본문은 최대 1440px. 그보다 좁은 화면에서는 헤더바와 같은 여백이라 로고와 본문 왼쪽 선이 맞는다 */
+  --landing-max: 1440px;
+  --landing-pad: max(var(--landing-edge), calc((100% - var(--landing-max)) / 2));
+  --landing-header-h: 68px;
   word-break: keep-all;
 }
 
@@ -2137,7 +2141,8 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px var(--landing-pad);
+  min-height: var(--landing-header-h);
+  padding: 0 var(--landing-edge);
   background: var(--gray-950);
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
@@ -2210,6 +2215,12 @@ code {
 /* 첫 화면: 위에 제목과 설명, 아래에 결과 화면 예시 */
 /* 처음: 먹색 그라데이션. 로그인 오른쪽 면과 같은 면이라 두 화면이 이어져 보인다 */
 .hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* 첫 화면을 헤더바 아래 끝까지 채워, 내용이 화면보다 짧아도 아래에 흰 띠가 보이지 않게 한다 */
+  min-height: calc(100vh - var(--landing-header-h));
+  min-height: calc(100svh - var(--landing-header-h));
   padding: clamp(56px, 9vh, 96px) var(--landing-pad) clamp(64px, 10vh, 112px);
   background: var(--ink-gradient);
 }
@@ -2871,7 +2882,7 @@ code.how__sample {
   align-items: center;
   justify-content: space-between;
   gap: 16px 32px;
-  padding: 40px var(--landing-pad) 48px;
+  padding: 40px var(--landing-edge) 48px;
   font-size: 0.875rem;
   color: var(--gray-100);
   background: var(--ink-gradient);
