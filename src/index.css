@@ -2314,7 +2314,12 @@ code {
   --demo-edge: 24px;
   width: 100%;
   font-size: 0.875rem;
-  border-collapse: collapse;
+  /*
+   * 칸마다 자기 아랫줄을 그린다. 겹친 테두리(collapse)는 1px 줄을 위아래 행이 반씩 나눠 가져
+   * 고해상도 화면에서 엔드포인트 칸 아랫줄만 1px 어긋나 보였다.
+   */
+  border-collapse: separate;
+  border-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2372,6 +2377,44 @@ code {
 /* 오른쪽에 펼쳐 보이는 행 */
 .demo__table .demo__open {
   background: rgb(255 255 255 / 0.06);
+}
+
+.demo__table tbody tr,
+.demo__table tbody td,
+.demo__table .demo__verdict {
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+/*
+ * 마우스를 올린 행은 밝아지고 숫자와 판정 글이 또렷해진다.
+ * 오른쪽에 펼친 행보다 옅게 밝혀 "지금 오른쪽에 보이는 행"과 구분하고, 펼친 행에 올리면 조금 더 밝힌다.
+ */
+@media (hover: hover) {
+  .demo__table tbody tr:hover {
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  .demo__table tbody tr.demo__open:hover {
+    background: rgb(255 255 255 / 0.09);
+  }
+
+  .demo__table tbody tr:hover td {
+    color: #fff;
+  }
+
+  .demo__table tbody tr:hover .demo__verdict {
+    color: var(--gray-200);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo__table tbody tr,
+  .demo__table tbody td,
+  .demo__table .demo__verdict {
+    transition: none;
+  }
 }
 
 .demo__ttl {
