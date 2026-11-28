@@ -19,7 +19,7 @@ import { RECOMMENDED, RECOMMENDED_SECONDS, SAMPLE } from '../features/landing/sa
 /**
  * 로그인 전에 보는 서비스 소개 화면.
  * 순서: 첫 화면(제목 + 결과 화면 예시) → 동작 방식 → 연동(로그 형식·설정) → 질문.
- * 빨강은 로고, 주요 버튼, 추천 결과에만 쓴다. docs/DESIGN.md 참고.
+ * 배경: 처음(헤더·첫 화면)과 끝(바닥글)은 먹색 그라데이션, 중간은 밝게. 빨강은 로고와 추천 결과에만 쓴다. docs/DESIGN.md 참고.
  */
 const SAMPLE_LINE =
   '{"ts":"2026-11-23T10:00:00.123Z","method":"GET","path":"/products/123?lang=ko","status":200,"latencyMs":42}'
@@ -35,7 +35,7 @@ export default function LandingPage() {
 
   return (
     <div className="landing">
-      <header className="landing__header">
+      <header className="landing__header on-dark">
         <Link to="/" className="brand">
           <BrandMark className="brand__mark" />
           <span className="brand__name">TTL Advisor</span>
@@ -55,7 +55,7 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="hero" aria-labelledby="landing-title">
+        <section className="hero on-dark" aria-labelledby="landing-title">
           <div className="hero__intro">
             <h1 id="landing-title" className="hero__title">
               캐시 TTL은
