@@ -54,7 +54,7 @@ export async function readPreview(file: File): Promise<LogPreview> {
     }
     if (typeof node !== 'object' || node === null || Array.isArray(node)) {
       for (const field of REQUIRED_FIELDS) required[field] ??= { line: number, reason: 'JSON 객체가 아님' }
-      return { number, text: shown, error: 'JSON 객체가 필요합니다' }
+      return { number, text: shown, error: 'JSON 객체가 아님' }
     }
     const record = node as Record<string, unknown>
     let error: string | null = null

@@ -1,7 +1,9 @@
+import { ERROR_MESSAGES, NETWORK_ERROR_MESSAGE } from './messages'
 import { CLIENT_ERROR_CODES, type ErrorResponse } from './types'
 
 /**
- * API 호출 실패. 백엔드의 {code, message, details}를 그대로 담는다.
+ * API 호출 실패. 백엔드의 {code, message, details}를 담는다.
+ * message는 화면에 보여 줄 문구다: 아는 코드면 화면 말투에 맞춘 문구(api/messages.ts)로 바꿔 둔다.
  * status 0은 서버에 닿지 못한 경우(네트워크 오류)다.
  */
 export class ApiError extends Error {
@@ -90,7 +92,7 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
   } catch {
     throw new ApiError(0, {
       code: CLIENT_ERROR_CODES.NETWORK_ERROR,
-      message: '서버에 연결할 수 없습니다.',
+      message: NETWORK_ERROR_MESSAGE,
       details: {},
     })
   }
@@ -119,14 +121,14 @@ export function parseErrorBody(status: number, text: string): ErrorResponse {
   try {
     const body = JSON.parse(text) as Partial<ErrorResponse> | null
     if (body && typeof body.code === 'string' && typeof body.message === 'string') {
-      return { code: body.code, message: body.message, details: body.details ?? {} }
+      return { code: body.code, message: ERROR_MESSAGES[body.code] ?? body.message, details: body.details ?? {} }
     }
   } catch {
     // JSON이 아닌 응답 (프록시의 502 HTML 등)
   }
   return {
     code: CLIENT_ERROR_CODES.UNKNOWN_ERROR,
-    message: `요청을 처리하지 못했습니다. (HTTP ${status})`,
+    message: `요청을 처리하지 못했어요. (HTTP ${status})`,
     details: {},
   }
 }

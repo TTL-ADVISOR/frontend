@@ -88,7 +88,7 @@ function Body({ upload }: { upload: UploadDetail }) {
         <div className="stack">
           <p className="upload-detail__failure" role="alert">
             <Icon name="alert" />
-            <span>{upload.failureReason ?? '처리하지 못했습니다.'}</span>
+            <span>{upload.failureReason ?? '처리하지 못했어요.'}</span>
           </p>
           <p className="muted">
             한 줄에 JSON 객체 하나씩, <code>ts</code>·<code>method</code>·<code>path</code>·<code>status</code>{' '}

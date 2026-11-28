@@ -9,13 +9,13 @@ export function validateLogFile(file: File): string | null {
   const dot = file.name.lastIndexOf('.')
   const extension = dot < 0 ? '' : file.name.slice(dot + 1).toLowerCase()
   if (!(ALLOWED_EXTENSIONS as readonly string[]).includes(extension)) {
-    return '확장자가 .jsonl, .log, .txt인 파일만 올릴 수 있습니다.'
+    return '확장자가 .jsonl, .log, .txt인 파일만 올릴 수 있어요.'
   }
   if (file.size === 0) {
-    return '빈 파일입니다.'
+    return '빈 파일이에요.'
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return '파일은 100MB를 넘을 수 없습니다.'
+    return '파일은 100MB까지 올릴 수 있어요.'
   }
   return null
 }

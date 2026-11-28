@@ -31,8 +31,8 @@ export default function ProjectList({ projects }: { projects: ProjectSummary[] }
   if (projects.length === 0) {
     return (
       <div className="empty">
-        <p className="empty__title">아직 프로젝트가 없습니다</p>
-        <p className="muted">위에서 분석할 서비스 이름으로 첫 프로젝트를 만들고, 접근 로그를 올려 보세요.</p>
+        <p className="empty__title">아직 프로젝트가 없어요</p>
+        <p className="muted">위에서 분석할 서비스 이름으로 첫 프로젝트를 만들고, 액세스 로그를 올려 보세요.</p>
       </div>
     )
   }

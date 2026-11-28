@@ -53,7 +53,7 @@ export default function CreateProjectForm({ onCreated }: Props) {
         </button>
       </div>
       <p id="project-name-hint" className="create-form__hint">
-        서비스(서버) 하나당 프로젝트 하나예요. 만든 뒤 그 서비스의 접근 로그를 올리면 API별로 TTL을 추천해 드려요.
+        서비스(서버) 하나당 프로젝트 하나예요. 만든 뒤 그 서비스의 액세스 로그를 올리면 API별로 TTL을 추천해 드려요.
       </p>
       {error && (
         <p id="project-name-error" className="field-error">
@@ -70,5 +70,5 @@ function fieldErrorOf(error: Error): string {
     const fieldReason = error.details.name
     return typeof fieldReason === 'string' ? fieldReason : error.message
   }
-  return '프로젝트를 만들지 못했습니다.'
+  return '프로젝트를 만들지 못했어요.'
 }

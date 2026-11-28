@@ -75,7 +75,7 @@ describe('프로젝트 목록 화면', () => {
 
     renderRoute('/projects')
 
-    expect(await screen.findByText('아직 프로젝트가 없습니다')).toBeInTheDocument()
+    expect(await screen.findByText('아직 프로젝트가 없어요')).toBeInTheDocument()
   })
 
   it('불러오기에 실패하면 에러와 다시 시도 버튼을 보여 주고, 다시 시도하면 목록을 보여 준다', async () => {
@@ -92,7 +92,7 @@ describe('프로젝트 목록 화면', () => {
     renderRoute('/projects')
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('서버 오류가 발생했습니다.')
+    expect(alert).toHaveTextContent('서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.')
     await userEvent.click(within(alert).getByRole('button', { name: '다시 시도' }))
     expect(await screen.findByRole('link', { name: '상품 API' })).toBeInTheDocument()
   })
@@ -204,7 +204,7 @@ describe('프로젝트 화면', () => {
 
     renderRoute('/projects/404')
 
-    expect(await screen.findByRole('heading', { name: '프로젝트를 찾을 수 없습니다' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '프로젝트를 찾을 수 없어요' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '프로젝트 목록으로' })).toBeInTheDocument()
   })
 })

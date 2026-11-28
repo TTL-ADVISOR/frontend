@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type DragEvent } from 'react'
 import { ApiError } from '../../api/client'
+import { UNKNOWN_ERROR_MESSAGE } from '../../api/messages'
 import type { UploadAccepted } from '../../api/uploads'
 import { readPreview, type LogPreview } from './preview'
 import { useUploadLog } from './queries'
@@ -138,12 +139,12 @@ export default function UploadDropzone({ projectId, onAccepted }: Props) {
 }
 
 function uploadErrorMessage(error: unknown): string {
-  if (!(error instanceof ApiError)) return '알 수 없는 오류가 발생했습니다.'
+  if (!(error instanceof ApiError)) return UNKNOWN_ERROR_MESSAGE
   switch (error.status) {
     case 413:
-      return '파일은 100MB를 넘을 수 없습니다.'
+      return '파일은 100MB까지 올릴 수 있어요.'
     case 503:
-      return '처리 중인 작업이 많습니다. 잠시 후 다시 시도해 주세요.'
+      return '처리 중인 작업이 많아요. 잠시 후 다시 시도해 주세요.'
     default:
       return error.message
   }

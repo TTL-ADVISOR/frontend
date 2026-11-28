@@ -13,7 +13,7 @@ export default function ProjectsPage() {
     <section className="stack page">
       <header className="page-head">
         <h1 className="page-head__title">프로젝트</h1>
-        <p className="muted">분석할 서비스를 프로젝트로 만들고 접근 로그를 올려 보세요.</p>
+        <p className="muted">분석할 서비스를 프로젝트로 만들고 액세스 로그를 올려 보세요.</p>
       </header>
 
       {/* 만든 뒤에는 바로 로그를 올릴 수 있도록 프로젝트 화면으로 이동한다 */}

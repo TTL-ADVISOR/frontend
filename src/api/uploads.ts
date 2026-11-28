@@ -8,6 +8,7 @@ import {
   readCookie,
   refreshCsrfToken,
 } from './client'
+import { NETWORK_ERROR_MESSAGE } from './messages'
 import { CLIENT_ERROR_CODES } from './types'
 
 export type UploadStatus = 'UPLOADED' | 'PARSING' | 'PARSED' | 'FAILED'
@@ -105,7 +106,7 @@ function sendFile(projectId: number, file: File, onProgress?: (ratio: number) =>
       reject(
         new ApiError(0, {
           code: CLIENT_ERROR_CODES.NETWORK_ERROR,
-          message: '서버에 연결할 수 없습니다.',
+          message: NETWORK_ERROR_MESSAGE,
           details: {},
         }),
       )

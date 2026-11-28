@@ -62,7 +62,7 @@ describe('로그 업로드', () => {
 
     renderRoute('/projects/1/logs')
 
-    expect(await screen.findByText('아직 올린 로그가 없습니다')).toBeInTheDocument()
+    expect(await screen.findByText('아직 올린 로그가 없어요')).toBeInTheDocument()
     const crumbs = screen.getByRole('navigation', { name: '현재 위치' })
     expect(within(crumbs).getByRole('link', { name: '프로젝트' })).toHaveAttribute('href', '/projects')
     expect(within(crumbs).getByRole('link', { name: '상품 API' })).toHaveAttribute('href', '/projects/1')
@@ -100,7 +100,7 @@ describe('로그 업로드', () => {
     )
 
     renderRoute('/projects/1/logs')
-    await screen.findByText('아직 올린 로그가 없습니다')
+    await screen.findByText('아직 올린 로그가 없어요')
     await pickAndUpload()
 
     const card = await screen.findByRole('article', { name: 'access.jsonl 처리 상태' })
@@ -149,7 +149,7 @@ describe('로그 업로드', () => {
     )
 
     renderRoute('/projects/1/logs')
-    await screen.findByText('아직 올린 로그가 없습니다')
+    await screen.findByText('아직 올린 로그가 없어요')
     await userEvent.upload(fileInput(), logFile('access.csv'), { applyAccept: false })
 
     expect(screen.getByRole('alert')).toHaveTextContent('.jsonl, .log, .txt')
@@ -169,10 +169,10 @@ describe('로그 업로드', () => {
     Object.defineProperty(big, 'size', { value: 100 * 1024 * 1024 + 1 })
 
     renderRoute('/projects/1/logs')
-    await screen.findByText('아직 올린 로그가 없습니다')
+    await screen.findByText('아직 올린 로그가 없어요')
     await userEvent.upload(fileInput(), big)
 
-    expect(screen.getByRole('alert')).toHaveTextContent('100MB를 넘을 수 없습니다')
+    expect(screen.getByRole('alert')).toHaveTextContent('100MB까지 올릴 수 있어요')
     expect(posted).toBe(false)
   })
 
@@ -188,7 +188,7 @@ describe('로그 업로드', () => {
     )
 
     renderRoute('/projects/1/logs')
-    await screen.findByText('아직 올린 로그가 없습니다')
+    await screen.findByText('아직 올린 로그가 없어요')
     await pickAndUpload()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('잠시 후 다시 시도해 주세요')
@@ -213,7 +213,7 @@ describe('로그 업로드', () => {
     )
 
     renderRoute('/projects/1/logs')
-    await screen.findByText('아직 올린 로그가 없습니다')
+    await screen.findByText('아직 올린 로그가 없어요')
     const before = meCalls
     await pickAndUpload()
 
@@ -327,7 +327,7 @@ describe('올리기 전 미리보기', () => {
     )
 
     renderRoute('/projects/1/logs')
-    await screen.findByText('아직 올린 로그가 없습니다')
+    await screen.findByText('아직 올린 로그가 없어요')
     await userEvent.upload(fileInput(), logFile('access.jsonl', good + good.replace('"status":200', '"status":"200"')))
 
     const checks = await screen.findByRole('list', { name: '필드 확인' })
@@ -345,7 +345,7 @@ describe('올리기 전 미리보기', () => {
   it('처음 줄들이 모두 형식에 맞지 않으면 경고한다', async () => {
     withProject()
     renderRoute('/projects/1/logs')
-    await screen.findByText('아직 올린 로그가 없습니다')
+    await screen.findByText('아직 올린 로그가 없어요')
     await userEvent.upload(fileInput(), logFile('access.log', 'GET /products/1 200\nGET /products/2 200\n'))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('모두 형식에 맞지 않아요')

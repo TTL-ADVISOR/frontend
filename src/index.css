@@ -49,8 +49,9 @@
   --color-input-border: var(--gray-450);
   --color-focus: var(--gray-900);
   --color-brand: var(--red-600);
-  --color-primary: var(--red-600);
-  --color-primary-hover: var(--red-700);
+  /* 주 버튼은 먹색. 빨강으로 칠하면 오류(빨간 문구·테두리)와 겹쳐 무엇이 문제인지 덜 보인다 */
+  --color-primary: var(--gray-900);
+  --color-primary-hover: var(--gray-700);
   --color-on-primary: #ffffff;
   --color-danger: #a92321;
   --color-danger-bg: #fef0ee;
@@ -231,7 +232,34 @@ code {
   cursor: default;
 }
 
-/* 지우기 같은 되돌릴 수 없는 동작: 주요 버튼(채운 빨강)과 헷갈리지 않게 테두리만 */
+/* 보내는 중: 막아 두되 흐리게 하지 않는다 (글자와 스피너로 진행 중임을 보여 준다) */
+.button[aria-busy='true']:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* 지우기 같은 되돌릴 수 없는 동작: 주요 버튼(채운 먹색)과 헷갈리지 않게 테두리만 */
 .button--danger {
   color: var(--color-danger);
   background: var(--color-surface);
@@ -346,7 +374,8 @@ code {
   flex: 1;
   align-items: center;
   justify-content: center;
-  padding: 0 40px 64px;
+  /* 아래 여백을 위(머리글)보다 크게 두어 폼이 화면 가운데보다 조금 위, 눈높이에 오게 한다 */
+  padding: 0 40px clamp(64px, 16vh, 168px);
 }
 
 /* 오른쪽: 먹색 면에 추천 기준 문구와 예시 수치, 아래에 빨간 로고. 빨강은 로고에만 */
@@ -463,6 +492,8 @@ code {
 .auth__subtitle {
   margin: 0 0 32px;
   color: var(--color-text-soft);
+  text-wrap: balance;
+  word-break: keep-all;
 }
 
 .auth__form {
@@ -563,6 +594,12 @@ code {
 
 .field .field-error {
   margin: 0;
+}
+
+.field-error a {
+  font-weight: 600;
+  color: inherit;
+  text-decoration-color: currentColor;
 }
 
 /* ---- 앱 뼈대: 사이드바 + 본문 ---- */

@@ -208,7 +208,7 @@ function Account() {
       </div>
       {logout.isError && (
         <p role="alert" className="account__error">
-          로그아웃하지 못했습니다. 다시 시도해 주세요.
+          로그아웃하지 못했어요. 다시 시도해 주세요.
         </p>
       )}
       <button

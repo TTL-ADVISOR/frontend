@@ -25,7 +25,7 @@ export default function ProjectLayout() {
     if (project.error instanceof ApiError && project.error.status === 404) {
       return (
         <section className="stack">
-          <h1>프로젝트를 찾을 수 없습니다</h1>
+          <h1>프로젝트를 찾을 수 없어요</h1>
           <Link to="/projects">프로젝트 목록으로</Link>
         </section>
       )

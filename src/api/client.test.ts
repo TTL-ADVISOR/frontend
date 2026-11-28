@@ -27,7 +27,7 @@ describe('apiFetch', () => {
     await expect(apiFetch('/projects/1', { method: 'DELETE' })).resolves.toBeUndefined()
   })
 
-  it('에러 응답을 ApiError로 바꾼다', async () => {
+  it('에러 응답을 ApiError로 바꾸고, 아는 코드는 화면 말투의 문구로 바꾼다', async () => {
     server.use(
       http.get('/api/uploads/12', () =>
         HttpResponse.json(
@@ -43,7 +43,7 @@ describe('apiFetch', () => {
     expect(error).toMatchObject({
       status: 409,
       code: 'UPLOAD_NOT_PARSED',
-      message: '파싱이 끝난 업로드만 분석할 수 있습니다.',
+      message: '처리가 끝난 업로드만 분석할 수 있어요.',
       details: { uploadId: 12 },
       isClientError: true,
     })

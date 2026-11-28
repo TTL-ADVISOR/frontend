@@ -4,19 +4,20 @@ import Icon from '../../components/Icon'
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   id: string
   label: ReactNode
-  error?: string
+  error?: ReactNode
   hint?: string
 }
 
 /**
- * 라벨·입력·안내·오류를 묶는다. 안내와 오류는 aria-describedby로 입력에 연결한다.
+ * 라벨·입력·안내·오류를 묶는다.
+ * 오류가 나면 안내 자리에 오류 문구를 대신 보여 준다. 같은 말을 두 번 하지 않고, 칸 아래 높이도 흔들리지 않는다.
+ * 보이는 문구는 aria-describedby로, 오류인지는 aria-invalid로 입력에 연결한다.
  * 비밀번호 칸에는 입력한 값을 보고 숨기는 버튼을 붙인다.
  */
 export default function FormField({ id, label, error, hint, type, ...input }: Props) {
   const [revealed, setRevealed] = useState(false)
-  const hintId = hint ? `${id}-hint` : undefined
-  const errorId = error ? `${id}-error` : undefined
-  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+  const message = error ?? hint
+  const messageId = message ? `${id}-${error ? 'error' : 'hint'}` : undefined
   const isPassword = type === 'password'
   return (
     <div className="field">
@@ -29,7 +30,7 @@ export default function FormField({ id, label, error, hint, type, ...input }: Pr
           className="input"
           type={isPassword && revealed ? 'text' : type}
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
+          aria-describedby={messageId}
           {...input}
         />
         {isPassword && (
@@ -46,14 +47,9 @@ export default function FormField({ id, label, error, hint, type, ...input }: Pr
           </button>
         )}
       </div>
-      {hint && (
-        <p id={hintId} className="field__hint">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="field-error">
-          {error}
+      {message && (
+        <p id={messageId} className={error ? 'field-error' : 'field__hint'}>
+          {message}
         </p>
       )}
     </div>

@@ -183,7 +183,7 @@ export default function LandingPage() {
               <h3 className="how__name">TTL마다 재생하기</h3>
               <p className="how__text">
                 TTL 후보마다 로그를 시간 순서대로 다시 흘려요. 같은 리소스에 쓰기가 오면 캐시를 비우고, 바뀐 데이터를
-                캐시에서 내준 경우는 오래된 응답으로 셉니다.
+                캐시에서 내준 경우는 오래된 응답으로 세요.
               </p>
               <table className="how__sample how__replay">
                 <caption className="sr-only">TTL 30초로 재생한 예</caption>
@@ -214,7 +214,7 @@ export default function LandingPage() {
             <li className="how__step">
               <h3 className="how__name">추천 받기</h3>
               <p className="how__text">
-                오래된 응답이 1% 이하인 후보 중, 최대 히트율의 90%에 처음 닿는 가장 짧은 TTL을 고릅니다.
+                오래된 응답이 1% 이하인 후보 중, 최대 히트율의 90%에 처음 닿는 가장 짧은 TTL을 골라요.
               </p>
               <dl className="how__sample how__verdicts">
                 <dt>캐시 추천</dt>

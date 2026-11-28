@@ -25,6 +25,6 @@ describe('routes', () => {
   it('없는 경로는 404 화면을 보여 준다', async () => {
     renderRoute('/nope')
 
-    expect(await screen.findByRole('heading', { name: '페이지를 찾을 수 없습니다' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '페이지를 찾을 수 없어요' })).toBeInTheDocument()
   })
 })
