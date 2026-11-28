@@ -4,13 +4,12 @@ import BrandMark from '../components/BrandMark'
 import CodeBlock from '../components/CodeBlock'
 import Tabs from '../components/Tabs'
 import { useMe } from '../features/auth/queries'
-import TtlCurve from '../features/landing/TtlCurve'
+import ResultDemo from '../features/landing/ResultDemo'
 import {
   BUILT_WITH,
   configSnippets,
   FAQ,
   FOOTER_GROUPS,
-  HERO_RESULTS,
   LOG_FIELDS,
   NGINX_LOG,
   SPRING_LOG,
@@ -28,11 +27,7 @@ const SAMPLE_LINE =
 export default function LandingPage() {
   const me = useMe()
   const rec = SAMPLE[RECOMMENDED]
-  const maxHit = Math.max(...SAMPLE.map((point) => point.hit))
-  const firstStale = SAMPLE.find((point) => point.stale > 1)!
   const snippets = configSnippets(RECOMMENDED_SECONDS)
-  const count = (verdict: (typeof HERO_RESULTS)[number]['verdict']) =>
-    HERO_RESULTS.filter((row) => row.verdict === verdict).length
 
   return (
     <div className="landing">
@@ -90,68 +85,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* 결과 화면 예시: 왼쪽 엔드포인트 표, 오른쪽에 고른 엔드포인트의 근거 */}
-          <figure className="demo">
-            <figcaption className="demo__bar">
-              <span>예시 데이터</span>
-              <span>엔드포인트 {HERO_RESULTS.length}개</span>
-            </figcaption>
-            <div className="demo__body">
-              <div className="demo__list">
-                <table className="demo__table">
-                  <caption className="sr-only">결과 예시 · 엔드포인트마다 판정과 추천 TTL</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">엔드포인트</th>
-                      <th scope="col">추천 TTL</th>
-                      <th scope="col">예상 히트율</th>
-                      <th scope="col">오래된 응답</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {HERO_RESULTS.map((row) => (
-                      <tr
-                        key={row.endpoint}
-                        className={row.endpoint === 'GET /products/:id' ? 'demo__open' : undefined}
-                      >
-                        <th scope="row">
-                          <code>{row.endpoint}</code>
-                        </th>
-                        <td>
-                          {row.ttl ? (
-                            <strong className="demo__ttl">{row.ttl}</strong>
-                          ) : (
-                            <span className="demo__verdict">
-                              {row.verdict === 'dont' ? '캐시 비추천' : '데이터 부족'}
-                            </span>
-                          )}
-                        </td>
-                        <td>{row.hit}</td>
-                        <td>{row.stale}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="demo__summary">
-                  캐시 추천 {count('cache')} · 캐시 비추천 {count('dont')} · 데이터 부족 {count('insufficient')}
-                </p>
-              </div>
-              <div className="demo__detail">
-                <p className="demo__endpoint">
-                  <code>GET /products/:id</code>
-                </p>
-                <p className="demo__pick">
-                  <span className="demo__pick-label">추천 TTL</span>
-                  <strong className="demo__pick-value">{rec.label}</strong>
-                </p>
-                <p className="demo__reason">
-                  {rec.label}이면 예상 히트율 {rec.hit}%. 더 늘려도 {maxHit}%까지만 오르고, {firstStale.label}부터는
-                  오래된 응답이 1%를 넘어요.
-                </p>
-                <TtlCurve />
-              </div>
-            </div>
-          </figure>
+          {/* 결과 화면 예시: 왼쪽 엔드포인트 표, 오른쪽에 고른 행의 판정·근거·곡선 */}
+          <ResultDemo />
         </section>
 
         <section className="how" aria-labelledby="how-title">
@@ -303,7 +238,9 @@ export default function LandingPage() {
             <h2 id="config-title" className="landing-heading landing-heading--small">
               추천을 설정으로
             </h2>
-            <p className="connect__lead">위 예시의 추천 TTL {rec.label}을 쓰는 곳에 맞춰 옮기면 이렇게 돼요.</p>
+            <p className="connect__lead">
+              위 예시 <code>GET /products/:id</code>의 추천 TTL {rec.label}을 쓰는 곳에 맞춰 옮기면 이렇게 돼요.
+            </p>
             <Tabs
               label="추천 TTL을 옮길 곳"
               items={[

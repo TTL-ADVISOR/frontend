@@ -1,9 +1,16 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderRoute } from '../test/render'
 import { loggedOut, server } from '../test/server'
+
+/** 화면 낭독기가 읽는 글자만 꺼낸다 (설명 칸 높이를 맞추려고 숨겨 둔 다른 설명은 뺀다) */
+function spokenText(element: HTMLElement) {
+  const copy = element.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent
+}
 
 describe('소개 화면', () => {
   it('로그인하지 않았으면 윗줄에 로그인·회원가입, 첫 화면에 시작하기를 한 번씩 보여 주고, 시작하기는 회원가입으로 간다', async () => {
@@ -41,6 +48,47 @@ describe('소개 화면', () => {
       'TTL마다 재생하기',
       '추천 받기',
     ])
+  })
+
+  it('결과 예시 표에서 엔드포인트를 고르면 오른쪽 판정·근거·곡선이 그 엔드포인트로 바뀐다', async () => {
+    server.use(loggedOut)
+    renderRoute('/')
+
+    const first = await screen.findByRole('button', { name: 'GET /products/:id' })
+    expect(first).toHaveAttribute('aria-pressed', 'true')
+    const detail = document.getElementById(first.getAttribute('aria-controls')!)!
+    expect(spokenText(detail)).toContain('1분이면 예상 히트율 74%')
+
+    // 누르면 바로 바뀌고, 고른 행만 눌린 상태다
+    const list = screen.getByRole('button', { name: 'GET /products' })
+    await userEvent.click(list)
+    expect(list).toHaveAttribute('aria-pressed', 'true')
+    expect(first).toHaveAttribute('aria-pressed', 'false')
+    expect(within(detail).getByRole('img', { name: /추천 TTL은 30초/ })).toBeInTheDocument()
+    expect(spokenText(detail)).toContain('30초면 예상 히트율 68%')
+    expect(spokenText(detail)).not.toContain('1분이면')
+
+    // 키보드로 옮겨 가도 바뀐다. 추천이 아니면 추천 TTL 대신 판정을 보여 준다
+    const search = screen.getByRole('button', { name: 'GET /search' })
+    act(() => search.focus())
+    expect(search).toHaveAttribute('aria-pressed', 'true')
+    expect(within(detail).getByText('데이터 부족')).toBeInTheDocument()
+    expect(within(detail).getByRole('img', { name: /그리지 않았다/ })).toBeInTheDocument()
+
+    // 마우스는 행 위에 잠깐 머물러야 바꾼다 (오른쪽으로 비스듬히 지나가는 행은 잡지 않는다)
+    const cart = screen.getByRole('button', { name: 'GET /users/:id/cart' })
+    await userEvent.hover(cart.closest('tr')!)
+    await userEvent.unhover(cart.closest('tr')!)
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    expect(cart).toHaveAttribute('aria-pressed', 'false')
+
+    await userEvent.hover(cart.closest('tr')!)
+    await waitFor(() => expect(cart).toHaveAttribute('aria-pressed', 'true'))
+    expect(within(detail).getByText('캐시 비추천')).toBeInTheDocument()
+    expect(spokenText(detail)).toContain('1시간까지 늘려도 히트율이 6%에 그쳐요')
+    // 마우스가 떠나도 고른 행은 남는다
+    await userEvent.unhover(cart.closest('tr')!)
+    expect(cart).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('로그 형식, 설정 예시, 자주 묻는 질문을 보여 주고 탭으로 바꿔 본다', async () => {
