@@ -2294,7 +2294,7 @@ code {
 
 /*
  * 줄 높이를 칸마다 고정하고 안쪽 글자는 line-height 1로 두어, 글자 크기가 달라도(빨간 TTL, 작은 판정 글) 행 높이와 바닥선이 같다.
- * 숫자 열은 너비를 같게 해 오른쪽 끝이 같은 간격으로 서고, 남는 폭은 엔드포인트 열이 가진다.
+ * 숫자 열은 너비를 같게 하고 가운데 정렬해 값과 머리글이 같은 간격의 한 줄로 선다. 남는 폭은 엔드포인트 열이 가진다.
  */
 .demo__table {
   --demo-num-col: 5.5rem;
@@ -2311,7 +2311,7 @@ code {
   width: var(--demo-num-col);
   padding: 16px 0 16px var(--demo-gap);
   line-height: 1.5rem;
-  text-align: right;
+  text-align: center;
   white-space: nowrap;
   vertical-align: baseline;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
@@ -2327,7 +2327,7 @@ code {
   text-overflow: ellipsis;
 }
 
-/* 마지막 열은 바깥 여백만큼 넓혀 글자 폭은 다른 숫자 열과 같게 한다 */
+/* 마지막 열은 바깥 여백만큼 넓혀 글자 폭(가운데 기준)은 다른 숫자 열과 같게 한다 */
 .demo__table tr > :last-child {
   width: calc(var(--demo-num-col) + var(--demo-edge));
   padding-right: var(--demo-edge);
@@ -2523,11 +2523,52 @@ code {
   padding: 32px 48px 44px 0;
   border-bottom: 1px solid var(--color-border);
   counter-increment: how;
+  /* 마우스를 올린 칸 뒤에 까는 옅은 면 (::after)의 기준 */
+  --how-bleed: 24px;
+  position: relative;
+  isolation: isolate;
 }
 
 .how__step:nth-child(even) {
   padding: 32px 0 44px 48px;
   border-left: 1px solid var(--color-border);
+}
+
+/*
+ * 마우스를 올리면 칸 뒤에 옅은 면이 깔린다. 띄우거나 그림자를 주지 않고 자리에서 색만 바뀐다.
+ * 면은 글 둘레에 24px 여백을 두도록 바깥쪽은 여백 구간으로, 가운데 줄 쪽은 줄에서 24px 떨어져 그린다.
+ */
+.how__step::after {
+  position: absolute;
+  inset: 12px 24px 12px calc(-1 * var(--how-bleed));
+  z-index: -1;
+  content: '';
+  background: var(--gray-50);
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+.how__step:nth-child(even)::after {
+  inset: 12px calc(-1 * var(--how-bleed)) 12px 24px;
+}
+
+@media (hover: hover) {
+  .how__step:hover::after {
+    opacity: 1;
+  }
+
+  /* 면과 같은 색인 예시 상자는 흰색으로 바꿔 면 위에서도 구분되게 한다 */
+  .how__step:hover code.how__sample {
+    background: var(--color-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how__step::after,
+  .how__step code.how__sample {
+    transition: none;
+  }
 }
 
 .how__step::before {
@@ -2569,6 +2610,7 @@ code.how__sample {
   background: var(--gray-50);
   border: 1px solid var(--color-border);
   border-radius: 8px;
+  transition: background-color 0.2s ease-out;
 }
 
 .how__part {
@@ -2841,8 +2883,15 @@ code.how__sample {
 
   .how__step,
   .how__step:nth-child(even) {
+    --how-bleed: 16px;
     padding: 28px 0 32px;
     border-left: 0;
+  }
+
+  /* 한 줄로 쌓이면 옅은 면은 양쪽 모두 여백 구간으로 조금 나간다 */
+  .how__step::after,
+  .how__step:nth-child(even)::after {
+    inset: 8px calc(-1 * var(--how-bleed));
   }
 
   .connect__part + .connect__part {
