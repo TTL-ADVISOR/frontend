@@ -1,3 +1,4 @@
+import BrandMark from '../../components/BrandMark'
 import Icon from '../../components/Icon'
 import { RECOMMENDED, RECOMMENDED_SECONDS, SAMPLE } from '../landing/sample'
 
@@ -35,13 +36,15 @@ const LINES = LOG.map(([method, path, status, latencyMs], i) => {
 /**
  * 로그인·회원가입 오른쪽 면: 액세스 로그가 위에서 천천히 흘러내려 와 결과 한 줄(엔드포인트 → 추천 TTL)이 되는 그림.
  * 글은 제목 한 줄과 기준 한 줄만 둔다. 서비스 소개 문장은 폼 위 부제목에 있다.
- * 흐르는 움직임은 동작 줄이기 설정이면 멈춘다. 빨강은 추천 TTL에만 쓴다.
+ * 로고 마크는 제목 위에 작게 두어 그림과 한 덩어리로 세로 가운데에 모은다.
+ * 흐르는 움직임은 동작 줄이기 설정이면 멈춘다. 빨강은 로고와 추천 TTL에만 쓴다.
  */
 export default function AuthPanel() {
   const rec = SAMPLE[RECOMMENDED]
   return (
     <aside className="auth-panel" aria-labelledby="auth-panel-title">
       <div className="auth-panel__body">
+        <BrandMark className="auth-panel__mark" />
         <h2 id="auth-panel-title" className="auth-panel__title">
           캐시 TTL, 감 말고 로그로
         </h2>

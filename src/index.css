@@ -390,6 +390,14 @@ code {
   background: var(--gray-950);
 }
 
+.auth-panel__mark {
+  display: block;
+  width: 64px;
+  height: auto;
+  margin-bottom: 28px;
+  color: var(--color-brand);
+}
+
 .auth-panel__title {
   margin: 0 0 10px;
   font-size: 2rem;
