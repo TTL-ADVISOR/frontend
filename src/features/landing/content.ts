@@ -101,4 +101,41 @@ export const HERO_RESULTS = [
   { endpoint: 'GET /search', verdict: 'insufficient', ttl: null, hit: '-', stale: '-' },
 ] as const
 
-export const GITHUB_ORG = 'https://github.com/TTL-ADVISOR'
+const GITHUB_ORG = 'https://github.com/TTL-ADVISOR'
+
+const BACKEND_DOCS = `${GITHUB_ORG}/backend/blob/main/docs`
+
+/** 바닥글 링크 묶음. 문서와 저장소는 모두 공개 저장소의 main 브랜치를 가리킨다. id는 묶음 제목과 목록을 잇는 데 쓴다 (띄어쓰기 없이). */
+export const FOOTER_GROUPS = [
+  {
+    id: 'footer-service',
+    title: '서비스',
+    links: [
+      { label: '동작 방식', href: '#how-title' },
+      { label: '로그 형식', href: '#format-title' },
+      { label: '추천을 설정으로', href: '#config-title' },
+      { label: '자주 묻는 질문', href: '#faq-title' },
+    ],
+  },
+  {
+    id: 'footer-docs',
+    title: '문서',
+    links: [
+      { label: 'API 명세', href: `${BACKEND_DOCS}/API.md` },
+      { label: '설계 문서', href: `${BACKEND_DOCS}/DESIGN.md` },
+      { label: '로드맵', href: `${BACKEND_DOCS}/ROADMAP.md` },
+    ],
+  },
+  {
+    id: 'footer-source',
+    title: '소스 코드',
+    links: [
+      { label: '백엔드', href: `${GITHUB_ORG}/backend` },
+      { label: '프론트엔드', href: `${GITHUB_ORG}/frontend` },
+      { label: 'GitHub', href: GITHUB_ORG },
+    ],
+  },
+] as const
+
+/** 바닥글 아랫줄에 적는 만든 기술 (백엔드 README의 Stack, 프론트엔드 package.json 기준) */
+export const BUILT_WITH = ['Java 21', 'Spring Boot 4.1', 'MySQL 8.4', 'React 19', 'TypeScript'] as const

@@ -2142,7 +2142,8 @@ code {
   justify-content: space-between;
   gap: 16px;
   min-height: var(--landing-header-h);
-  padding: 0 var(--landing-edge);
+  /* 로고는 화면 왼쪽 끝, 로그인·회원가입은 본문 오른쪽 선에 맞춘다 */
+  padding: 0 var(--landing-pad) 0 var(--landing-edge);
   background: var(--gray-950);
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
 }
@@ -2183,7 +2184,7 @@ code {
 .landing__actions {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   min-height: 40px;
 }
 
@@ -2875,37 +2876,74 @@ code.how__sample {
   text-wrap: pretty;
 }
 
-/* 바닥글: 먹색 띠로 페이지를 닫는다 */
+/*
+ * 바닥글: 먹색 띠로 페이지를 닫는다. 헤더바처럼 왼쪽은 화면 끝, 오른쪽은 본문 오른쪽 선에 맞춘다.
+ * 위: 왼쪽 서비스 소개 + 오른쪽 링크 묶음 셋. 아래: 옅은 선 밑에 저작권과 만든 기술.
+ */
 .landing__footer {
+  padding: 56px var(--landing-pad) 32px var(--landing-edge);
+  font-size: 0.875rem;
+  color: var(--gray-300);
+  background: var(--ink-gradient);
+}
+
+.landing__footer-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 16px 32px;
-  padding: 40px var(--landing-edge) 48px;
-  font-size: 0.875rem;
-  color: var(--gray-100);
-  background: var(--ink-gradient);
+  gap: 40px 64px;
+}
+
+.landing__footer-about {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 22rem;
 }
 
 .landing__footer-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  font-size: 1rem;
   font-weight: 800;
   font-style: italic;
+  color: #fff;
 }
 
 .landing__footer-mark {
-  height: 16px;
+  height: 18px;
   width: auto;
   color: var(--red-on-dark);
 }
 
+.landing__footer-desc {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--gray-400);
+  text-wrap: pretty;
+}
+
+.landing__footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 32px clamp(40px, 6vw, 96px);
+}
+
+.landing__footer-title {
+  margin: 0 0 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+}
+
 .landing__footer-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .landing__footer-links a {
@@ -2920,6 +2958,22 @@ code.how__sample {
 
 .landing__footer a:focus-visible {
   outline-color: #fff;
+}
+
+.landing__footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding-top: 20px;
+  font-size: 0.8125rem;
+  color: var(--gray-400);
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.landing__footer-bottom p {
+  margin: 0;
 }
 
 @media (max-width: 900px) {
@@ -2950,6 +3004,15 @@ code.how__sample {
 @media (max-width: 560px) {
   .landing__actions {
     gap: 16px;
+  }
+
+  .landing__footer {
+    padding-top: 48px;
+  }
+
+  .landing__footer-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 
   .demo__bar {

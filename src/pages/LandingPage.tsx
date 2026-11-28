@@ -6,9 +6,10 @@ import Tabs from '../components/Tabs'
 import { useMe } from '../features/auth/queries'
 import TtlCurve from '../features/landing/TtlCurve'
 import {
+  BUILT_WITH,
   configSnippets,
   FAQ,
-  GITHUB_ORG,
+  FOOTER_GROUPS,
   HERO_RESULTS,
   LOG_FIELDS,
   NGINX_LOG,
@@ -40,16 +41,25 @@ export default function LandingPage() {
           <BrandMark className="brand__mark" />
           <span className="brand__name">TTL Advisor</span>
         </Link>
-        {/* 로그인 상태를 확인하는 동안은 비워 둔다. 시작하기는 첫 화면에만 둔다 (같은 버튼을 반복하지 않는다) */}
+        {/*
+         * 로그인 상태를 확인하는 동안은 비워 둔다.
+         * 헤더바는 내려가도 남으니 로그인·회원가입을 여기 둔다. 회원가입은 테두리 버튼이라
+         * 첫 화면의 시작하기(흰 버튼)가 주요 버튼으로 남는다.
+         */}
         <nav className="landing__actions" aria-label="계정">
           {me.isPending ? null : me.data ? (
             <Link to="/projects" className="button button--primary">
               내 프로젝트로
             </Link>
           ) : (
-            <Link to="/login" className="landing__login">
-              로그인
-            </Link>
+            <>
+              <Link to="/login" className="landing__login">
+                로그인
+              </Link>
+              <Link to="/signup" className="button">
+                회원가입
+              </Link>
+            </>
           )}
         </nav>
       </header>
@@ -324,16 +334,39 @@ export default function LandingPage() {
         </section>
       </main>
 
+      {/* 바닥글: 왼쪽에 서비스 한 줄 소개, 오른쪽에 링크 묶음 셋, 아랫줄에 저작권과 만든 기술 */}
       <footer className="landing__footer">
-        <span className="landing__footer-brand">
-          <BrandMark className="landing__footer-mark" />
-          TTL Advisor
-        </span>
-        <nav aria-label="바닥글" className="landing__footer-links">
-          <a href={GITHUB_ORG}>GitHub</a>
-          <a href={`${GITHUB_ORG}/backend/blob/main/docs/DESIGN.md`}>설계 문서</a>
-          <a href="#format-title">로그 형식</a>
-        </nav>
+        <div className="landing__footer-top">
+          <div className="landing__footer-about">
+            <span className="landing__footer-brand">
+              <BrandMark className="landing__footer-mark" />
+              TTL Advisor
+            </span>
+            <p className="landing__footer-desc">
+              API 액세스 로그로 Redis 캐시 TTL을 정하는 개인 프로젝트예요. 코드와 설계 문서를 모두 공개해요.
+            </p>
+          </div>
+          <nav aria-label="바닥글" className="landing__footer-nav">
+            {FOOTER_GROUPS.map((group) => (
+              <div key={group.id} className="landing__footer-group">
+                <h2 id={group.id} className="landing__footer-title">
+                  {group.title}
+                </h2>
+                <ul aria-labelledby={group.id} className="landing__footer-links">
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <div className="landing__footer-bottom">
+          <p>© 2026 TTL Advisor</p>
+          <p>{BUILT_WITH.join(' · ')}</p>
+        </div>
       </footer>
     </div>
   )
