@@ -156,12 +156,13 @@ describe('로그인', () => {
     expect(reveal).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(reveal)
     expect(password).toHaveAttribute('type', 'password')
-    // 오른쪽 면은 폼 부제목과 다른 내용(추천 기준과 예시 수치)을 보여 준다
-    const panel = screen.getByRole('complementary')
-    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent('오래된 응답은 1% 이하로')
-    // 예시 결과 중 캐시를 추천한 4개(74·68·96·99%, 0.3·0.6·0·0%)의 평균
-    expect(within(panel).getByText('84%')).toBeInTheDocument()
-    expect(within(panel).getByText('0.2%')).toBeInTheDocument()
+    // 오른쪽 면: 로그가 결과 한 줄(엔드포인트 → 추천 TTL)이 되는 그림. 흐르는 로그 줄은 장식이라 읽히지 않는다
+    const panel = screen.getByRole('complementary', { name: '캐시 TTL, 감 말고 로그로' })
+    expect(within(panel).getByText('GET /products/:id')).toBeInTheDocument()
+    expect(within(panel).getByText('1분')).toBeInTheDocument()
+    for (const line of within(panel).getAllByText(/latencyMs/)) {
+      expect(line.closest('[aria-hidden="true"]')).not.toBeNull()
+    }
   })
 
   it('이미 로그인했으면 로그인 화면 대신 프로젝트 목록으로 간다', async () => {
