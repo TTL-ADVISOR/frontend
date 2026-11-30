@@ -164,7 +164,7 @@ function ProjectNav({ projectId }: { projectId: number }) {
       </p>
       <NavItem to={`/projects/${projectId}`} icon="overview" label="개요" end />
       <NavItem to={`/projects/${projectId}/logs`} icon="logs" label="로그" />
-      <SoonItem icon="policy" label="정책" />
+      <NavItem to={`/projects/${projectId}/policies`} icon="policy" label="정책" />
       <SoonItem icon="analysis" label="분석" />
       <NavItem to={`/projects/${projectId}/settings`} icon="settings" label="설정" />
     </div>

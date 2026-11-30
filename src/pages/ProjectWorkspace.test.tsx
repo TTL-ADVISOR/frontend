@@ -49,6 +49,7 @@ describe('프로젝트 개요', () => {
         .map((h) => h.textContent),
     ).toEqual(['로그 올리기', '정책 정하기 (선택)', '분석 실행'])
     expect(within(steps).getByRole('link', { name: '로그 올리기' })).toHaveAttribute('href', '/projects/1/logs')
+    expect(within(steps).getByRole('link', { name: '정책 보기' })).toHaveAttribute('href', '/projects/1/policies')
     expect(screen.queryByRole('definition')).not.toBeInTheDocument()
   })
 

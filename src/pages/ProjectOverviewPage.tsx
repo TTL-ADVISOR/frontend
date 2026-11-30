@@ -49,7 +49,9 @@ function SetupGuide({ projectId }: { projectId: number }) {
             <h3 className="setup__name">정책 정하기 (선택)</h3>
             <p className="setup__text">경로를 묶는 패턴과, 데이터가 늦게 반영돼도 괜찮은 시간을 정해요.</p>
           </div>
-          <span className="setup__soon">준비 중</span>
+          <Link to={`/projects/${projectId}/policies`} className="setup__link">
+            정책 보기
+          </Link>
         </li>
         <li className="setup__step">
           <div>
@@ -172,5 +174,5 @@ function NextStep({ uploads, skipped, logsPath }: { uploads: UploadSummary[]; sk
       </p>
     )
   }
-  return <p className="next-step">로그 준비가 끝났어요. 정책 설정과 분석 실행은 준비 중이에요.</p>
+  return <p className="next-step">로그 준비가 끝났어요. 분석 실행은 준비 중이에요.</p>
 }

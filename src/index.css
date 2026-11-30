@@ -1900,6 +1900,12 @@ code {
   color: var(--color-muted);
 }
 
+.setup__link {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .setup__soon {
   padding: 2px 8px;
   font-size: 0.75rem;
@@ -1919,6 +1925,11 @@ code {
   background: var(--color-surface-alt);
   border: 1px solid var(--color-border);
   border-radius: 8px;
+}
+
+/* 저장 뒤 결과 안내로 옮긴 포커스: 누를 수 있는 곳이 아니라 테두리를 그리지 않는다 */
+.next-step[tabindex='-1']:focus {
+  outline: none;
 }
 
 .next-step a {
@@ -2036,6 +2047,317 @@ code {
 .danger-zone__row .input {
   flex: 1 1 240px;
   max-width: 360px;
+}
+
+/* ---- 정책: 표에서 바로 고치고 한 번에 저장 ---- */
+
+.policy-terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 40px;
+  max-width: 960px;
+  margin: 0;
+}
+
+.policy-terms dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.policy-terms dd {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  text-wrap: pretty;
+}
+
+.policy-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.policy-table {
+  --policy-control: 36px;
+}
+
+/* 칸마다 입력칸이 있어 줄 높이를 고정하지 않는다. 오류 문구가 붙으면 그 줄만 길어진다 */
+.policy-table td {
+  height: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  vertical-align: top;
+}
+
+/* 패턴 칸이 넓게 남도록 나머지 칸은 내용만큼만 잡는다 (1024px 화면에서도 긴 패턴이 보이게) */
+.policy-table th,
+.policy-table td {
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.policy-table th:first-child,
+.policy-table td:first-child {
+  padding-left: 16px;
+}
+
+.policy-table th:nth-child(2) {
+  width: 12.5rem;
+}
+
+.policy-table th:nth-child(3) {
+  width: 5rem;
+}
+
+.policy-table th:nth-child(4) {
+  width: 3.5rem;
+}
+
+/* 고치는 표라 줄 전체에 마우스 반응을 두지 않는다. 반응은 입력칸과 삭제 버튼이 한다 */
+.policy-table tbody tr:hover {
+  background: none;
+}
+
+.policy-table .input {
+  height: var(--policy-control);
+  padding: 0 10px;
+  font-size: 0.875rem;
+}
+
+.policy-table .field-error {
+  margin: 4px 0 2px;
+  font-size: 0.8125rem;
+}
+
+.policy-table__empty {
+  padding: 20px 16px;
+  color: var(--color-muted);
+}
+
+.policy-table td.policy-table__empty {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.policy-pattern {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.policy-pattern__method {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.policy-table .policy-pattern__input,
+.policy-pattern__text {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.policy-pattern__text {
+  line-height: var(--policy-control);
+  overflow-wrap: anywhere;
+}
+
+.policy-staleness {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.policy-staleness__label {
+  display: none;
+}
+
+.policy-table .policy-staleness__input {
+  flex: none;
+  width: 6.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.policy-staleness__unit {
+  font-size: 0.875rem;
+  color: var(--color-text-soft);
+}
+
+/* 초를 읽기 쉬운 단위로 (300 → 5분). 자리를 비워 두어 값을 고쳐도 칸이 흔들리지 않는다 */
+.policy-staleness__readable {
+  min-width: 4.5em;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.policy-row__kind {
+  line-height: var(--policy-control);
+  color: var(--color-text-soft);
+  white-space: nowrap;
+}
+
+.policy-row__remove {
+  text-align: right;
+}
+
+.policy-row__remove .icon-button {
+  color: var(--color-muted);
+}
+
+.policy-row__remove .icon-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* 지우기 버튼은 마우스를 올리면 오류 색으로 바뀌어 하는 일을 보여 준다 */
+.policy-row__remove .icon-button:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+.policy-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.policy-add__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.policy-add__hint code {
+  font-size: 0.8125rem;
+  color: var(--color-text-soft);
+}
+
+/* 저장 줄: 바꾼 내용이 있을 때만 나타나고, 표가 길어도 화면 아래에 붙어 있다 */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 0;
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+
+.save-bar__status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-soft);
+}
+
+.save-bar .notice--error {
+  flex: 1 1 320px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+}
+
+.save-bar__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 좁은 화면: 표 머리를 숨기고 한 정책을 두 줄로 (패턴 + 삭제 / staleness + 구분) */
+@media (max-width: 640px) {
+  .policy-terms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .policy-table,
+  .policy-table tbody {
+    display: block;
+  }
+
+  .policy-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .policy-table tbody {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .policy-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'pattern remove'
+      'staleness kind';
+    gap: 6px 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .policy-table td,
+  .policy-table td:first-child,
+  .policy-table td.policy-table__empty {
+    display: block;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .policy-table__empty {
+    grid-column: 1 / -1;
+  }
+
+  .policy-row__pattern {
+    grid-area: pattern;
+  }
+
+  .policy-row__remove {
+    grid-area: remove;
+  }
+
+  .policy-row__staleness {
+    grid-area: staleness;
+  }
+
+  .policy-row__kind {
+    grid-area: kind;
+    text-align: right;
+  }
+
+  .policy-staleness__label {
+    display: inline;
+    margin-right: 2px;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .policy-table .policy-staleness__input {
+    width: 6.5rem;
+  }
+
+  .save-bar__actions {
+    flex: 1 1 100%;
+  }
+
+  .save-bar__actions .button {
+    flex: 1;
+  }
 }
 
 /* ---- 공통 부품: 탭, 코드 블록 ---- */

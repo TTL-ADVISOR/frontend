@@ -9,6 +9,7 @@ import NotFoundPage from '../pages/NotFoundPage'
 import ProjectLayout from '../pages/ProjectLayout'
 import ProjectLogsPage from '../pages/ProjectLogsPage'
 import ProjectOverviewPage from '../pages/ProjectOverviewPage'
+import ProjectPoliciesPage from '../pages/ProjectPoliciesPage'
 import ProjectSettingsPage from '../pages/ProjectSettingsPage'
 import ProjectsPage from '../pages/ProjectsPage'
 import SignupPage from '../pages/SignupPage'
@@ -35,12 +36,13 @@ export const routes: RouteObject[] = [
         children: [
           { path: 'projects', element: <ProjectsPage /> },
           {
-            // 프로젝트 워크스페이스: 개요 · 로그 · 설정 (정책 · 분석은 API가 생기면 더한다)
+            // 프로젝트 워크스페이스: 개요 · 로그 · 정책 · 설정 (분석은 API가 생기면 더한다)
             path: 'projects/:projectId',
             element: <ProjectLayout />,
             children: [
               { index: true, element: <ProjectOverviewPage /> },
               { path: 'logs', element: <ProjectLogsPage />, handle: { crumb: '로그' } },
+              { path: 'policies', element: <ProjectPoliciesPage />, handle: { crumb: '정책' } },
               { path: 'settings', element: <ProjectSettingsPage />, handle: { crumb: '설정' } },
             ],
           },
