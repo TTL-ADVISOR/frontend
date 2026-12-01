@@ -22,6 +22,7 @@ http://localhost:5173 에서 열립니다. `/api` 요청은 개발 서버가 백
 | 명령 | 설명 |
 |---|---|
 | `npm run dev` | 개발 서버 |
+| `npm run dev:mock` | 백엔드 없이 목 API로 개발 서버 (`src/mocks/`) |
 | `npm test` | 테스트 (Vitest, MSW로 API 모킹) |
 | `npm run build` | 타입 검사 후 빌드 |
 | `npm run lint` | oxlint |
@@ -33,6 +34,8 @@ src/
   api/         API 클라이언트(apiFetch, ApiError)와 공통 타입
   app/         App, 라우트, QueryClient 설정
   components/  공통 컴포넌트 (Layout)
+  features/    기능별 부품과 데이터 연결 (auth, projects, uploads, analyses …)
+  mocks/       분석 API 목 (테스트와 dev:mock)
   pages/       화면
   test/        테스트 설정 (MSW 서버, 렌더 헬퍼)
 ```
