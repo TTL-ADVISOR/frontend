@@ -114,3 +114,12 @@ export interface EndpointDetail extends EndpointResult {
 export function getEndpointResult(analysisId: number, resultId: number): Promise<EndpointDetail> {
   return apiFetch(`/analyses/${analysisId}/endpoints/${resultId}`)
 }
+
+export type ExportFormat = 'yaml' | 'json'
+/** CACHE: 추천만, ALL: 캐시하지 않을 엔드포인트도 사유와 함께 */
+export type ExportVerdict = 'CACHE' | 'ALL'
+
+/** 4-5 추천 설정 내보내기. 받은 글을 그대로 보여 주고 내려받는다 */
+export function exportAnalysis(analysisId: number, format: ExportFormat, verdict: ExportVerdict): Promise<string> {
+  return apiFetch(`/analyses/${analysisId}/export?format=${format}&verdict=${verdict}`, { responseType: 'text' })
+}

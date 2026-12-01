@@ -265,3 +265,33 @@ export function endpointDetail(resultId: number): EndpointDetail | undefined {
     points: pointsOf(endpoint),
   }
 }
+
+/** 4-5 응답: 추천 설정 글 */
+export function exportText(analysis: Analysis, format: 'yaml' | 'json', verdict: 'CACHE' | 'ALL'): string {
+  const rows = analysis.endpoints ?? []
+  const nameOf = (row: EndpointResult) => `${row.method} ${row.pattern}`
+  const percent = (rate: number | null) => `${Math.round((rate ?? 0) * 100)}%`
+  const reasonOf = (row: EndpointResult) =>
+    row.verdict === 'DONT_CACHE'
+      ? `최대 히트율 ${percent(row.expectedHitRate)}, 쓰기 비율 ${percent(row.writeRatio)}`
+      : `요청 ${row.requestCount}건`
+  const cached = rows.filter((row) => row.verdict === 'CACHE')
+  const others = verdict === 'ALL' ? rows.filter((row) => row.verdict !== 'CACHE') : []
+
+  if (format === 'json') {
+    const ttl = Object.fromEntries([
+      ...cached.map((row) => [nameOf(row), row.recommendedTtlSec]),
+      ...others.map((row) => [nameOf(row), null]),
+    ])
+    const reasons = Object.fromEntries(others.map((row) => [nameOf(row), `${row.verdict} (${reasonOf(row)})`]))
+    return `${JSON.stringify({ cache: { ttl }, ...(verdict === 'ALL' ? { _reasons: reasons } : {}) }, null, 2)}\n`
+  }
+  return [
+    `# TTL Advisor analysis #${analysis.id} (upload #${analysis.uploadId})`,
+    'cache:',
+    '  ttl:',
+    ...cached.map((row) => `    ${JSON.stringify(nameOf(row))}: ${row.recommendedTtlSec}`),
+    ...others.map((row) => `    # ${JSON.stringify(nameOf(row))}: ${row.verdict} (${reasonOf(row)})`),
+    '',
+  ].join('\n')
+}

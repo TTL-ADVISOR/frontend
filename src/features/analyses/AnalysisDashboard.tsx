@@ -1,6 +1,7 @@
 import type { DoneAnalysis } from '../../api/analyses'
 import type { UploadSummary } from '../../api/uploads'
 import { formatDateTime } from '../../lib/format'
+import ConfigExport from './ConfigExport'
 import EndpointTable from './EndpointTable'
 import { formatCount, formatMillis, formatRate, formatSeconds, withJosa } from './format'
 import { overallHitRate } from './table'
@@ -61,6 +62,8 @@ export default function AnalysisDashboard({ analysis, upload, showFilename }: Pr
       <ExcludedNote excluded={analysis.params.excludedTtlsSec} upload={upload} />
 
       <EndpointTable analysisId={analysis.id} endpoints={endpoints} />
+
+      <ConfigExport key={analysis.id} analysisId={analysis.id} />
     </section>
   )
 }

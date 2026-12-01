@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ProjectSummary } from '../api/projects'
 import type { UploadSummary } from '../api/uploads'
 import { analysisHandlers, type AnalysisMockOptions } from '../mocks/analysisHandlers'
@@ -116,7 +116,7 @@ describe('분석 대시보드', () => {
     expect(tableRows()).toEqual(['GET /products', 'GET /products/:id'])
 
     await user.type(screen.getByRole('searchbox', { name: '엔드포인트 검색' }), '/nothing')
-    expect(screen.getByRole('status')).toHaveTextContent('조건에 맞는 엔드포인트가 없어요')
+    expect(screen.getByText('조건에 맞는 엔드포인트가 없어요.')).toBeInTheDocument()
   })
 
   it('분석을 실행하면 진행 상태를 폴링하다가 끝나면 결과와 알림을 보여 준다', async () => {
@@ -246,5 +246,46 @@ describe('엔드포인트 상세', () => {
   it('없는 결과면 오류를 보여 준다', async () => {
     open(999)
     expect(await screen.findByRole('alert')).toHaveTextContent('엔드포인트 결과를 찾을 수 없어요.')
+  })
+})
+
+describe('설정 내보내기', () => {
+  const code = () => screen.getByLabelText('추천 설정', { selector: 'pre' })
+
+  it('추천 설정을 YAML로 보여 주고, 형식과 범위를 바꾸면 다시 받는다', async () => {
+    setup({ latestAnalysisId: 7, analyses: done })
+    renderRoute('/projects/1/analysis')
+    const user = userEvent.setup()
+
+    expect(await screen.findByLabelText('추천 설정', { selector: 'pre' })).toHaveTextContent('"GET /products/:id": 60')
+    expect(code()).not.toHaveTextContent('DONT_CACHE')
+
+    await user.click(screen.getByRole('checkbox', { name: /사유와 함께/ }))
+    expect(await screen.findByText(/# "GET \/users\/:id\/cart": DONT_CACHE/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'JSON' }))
+    expect(await screen.findByText(/"_reasons"/)).toBeInTheDocument()
+    expect(JSON.parse(code().textContent!).cache.ttl['GET /users/:id/cart']).toBeNull()
+  })
+
+  it('복사하고 파일로 내려받는다', async () => {
+    setup({ latestAnalysisId: 7, analyses: done })
+    renderRoute('/projects/1/analysis')
+    const user = userEvent.setup()
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:test')
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
+    let filename = ''
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      filename = this.download
+    })
+
+    await screen.findByLabelText('추천 설정', { selector: 'pre' })
+    await user.click(screen.getByRole('button', { name: '추천 설정 복사' }))
+    expect(await navigator.clipboard.readText()).toContain('"GET /products/:id": 60')
+
+    await user.click(screen.getByRole('button', { name: '내려받기' }))
+    expect(filename).toBe('ttl-advisor-analysis-7.yaml')
+    expect(await createObjectURL.mock.calls[0][0].text()).toContain('# TTL Advisor analysis #7')
+    click.mockRestore()
   })
 })

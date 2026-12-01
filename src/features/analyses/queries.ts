@@ -1,5 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getAnalysis, getEndpointResult, isAnalysisRunning, runAnalysis } from '../../api/analyses'
+import {
+  exportAnalysis,
+  getAnalysis,
+  getEndpointResult,
+  isAnalysisRunning,
+  runAnalysis,
+  type ExportFormat,
+  type ExportVerdict,
+} from '../../api/analyses'
 import type { ProjectSummary } from '../../api/projects'
 import { projectKeys } from '../projects/queries'
 
@@ -28,6 +36,15 @@ export function useEndpointResult(analysisId: number, resultId: number) {
   return useQuery({
     queryKey: analysisKeys.endpoint(analysisId, resultId),
     queryFn: () => getEndpointResult(analysisId, resultId),
+    staleTime: Infinity,
+  })
+}
+
+/** 내보내기 글. 끝난 분석의 값은 바뀌지 않는다 */
+export function useExport(analysisId: number, format: ExportFormat, verdict: ExportVerdict) {
+  return useQuery({
+    queryKey: [...analysisKeys.detail(analysisId), 'export', format, verdict],
+    queryFn: () => exportAnalysis(analysisId, format, verdict),
     staleTime: Infinity,
   })
 }
