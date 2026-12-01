@@ -3,6 +3,7 @@ import { isInProgress, type UploadSummary } from '../api/uploads'
 import Icon from '../components/Icon'
 import { ErrorMessage } from '../components/QueryState'
 import { SkeletonRows } from '../components/Skeleton'
+import { useProject } from '../features/projects/queries'
 import { useUploads } from '../features/uploads/queries'
 import { StatusBadge } from '../features/uploads/StatusBadge'
 import { formatDateTime } from '../lib/format'
@@ -13,7 +14,7 @@ const RECENT = 5
 
 /**
  * 개요: 로그가 없으면 처음 할 일을 단계로, 있으면 올린 로그 요약과 다음 할 일을 보여 준다.
- * 분석 결과(히트율, 엔드포인트 수)는 분석 API(B11)가 생기면 여기에 더한다. 그전에는 빈 숫자를 보여 주지 않는다.
+ * 분석 결과(히트율, 엔드포인트 수)는 분석 화면에서 보여 준다. 여기에는 빈 숫자를 보여 주지 않는다.
  */
 export default function ProjectOverviewPage() {
   const projectId = Number(useParams().projectId)
@@ -58,7 +59,6 @@ function SetupGuide({ projectId }: { projectId: number }) {
             <h3 className="setup__name">분석 실행</h3>
             <p className="setup__text">엔드포인트마다 추천 TTL과 그 근거를 받아요.</p>
           </div>
-          <span className="setup__soon">준비 중</span>
         </li>
       </ol>
     </section>
@@ -74,10 +74,17 @@ function Summary({ projectId, uploads }: { projectId: number; uploads: UploadSum
   const rangeStart = starts.length ? starts.reduce((a, b) => (a < b ? a : b)) : null
   const rangeEnd = ends.length ? ends.reduce((a, b) => (a > b ? a : b)) : null
   const logsPath = `/projects/${projectId}/logs`
+  const project = useProject(projectId)
 
   return (
     <div className="stack overview">
-      <NextStep uploads={uploads} skipped={skipped} logsPath={logsPath} />
+      <NextStep
+        uploads={uploads}
+        skipped={skipped}
+        logsPath={logsPath}
+        analysisPath={`/projects/${projectId}/analysis`}
+        analyzed={project.data?.latestAnalysisId != null}
+      />
 
       <dl className="stat-strip" aria-label="올린 로그 요약">
         <div className="stat">
@@ -148,7 +155,20 @@ function Summary({ projectId, uploads }: { projectId: number; uploads: UploadSum
 }
 
 /** 상태에 따라 바뀌는 한 줄 안내 */
-function NextStep({ uploads, skipped, logsPath }: { uploads: UploadSummary[]; skipped: number; logsPath: string }) {
+function NextStep({
+  uploads,
+  skipped,
+  logsPath,
+  analysisPath,
+  analyzed,
+}: {
+  uploads: UploadSummary[]
+  skipped: number
+  logsPath: string
+  analysisPath: string
+  /** 분석을 한 번이라도 실행했는지 */
+  analyzed: boolean
+}) {
   const latest = uploads[0]
   if (uploads.some((upload) => isInProgress(upload.status))) {
     return (
@@ -174,5 +194,19 @@ function NextStep({ uploads, skipped, logsPath }: { uploads: UploadSummary[]; sk
       </p>
     )
   }
-  return <p className="next-step">로그 준비가 끝났어요. 분석 실행은 준비 중이에요.</p>
+  return (
+    <p className="next-step">
+      <span>
+        {analyzed ? (
+          <>
+            분석을 마친 로그가 있어요. <Link to={analysisPath}>분석 결과 보기</Link>
+          </>
+        ) : (
+          <>
+            로그 준비가 끝났어요. <Link to={analysisPath}>분석 실행하기</Link>
+          </>
+        )}
+      </span>
+    </p>
+  )
 }

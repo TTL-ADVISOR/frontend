@@ -16,9 +16,11 @@ interface CrumbHandle {
 export default function ProjectLayout() {
   const projectId = Number(useParams().projectId)
   const project = useProject(projectId)
-  const crumb = useMatches()
-    .map((match) => (match.handle as CrumbHandle | undefined)?.crumb)
-    .findLast(Boolean)
+  // 하위 화면 단계 (예: 분석 / 엔드포인트). 마지막만 지금 위치이고 나머지는 링크다
+  const crumbs = useMatches().flatMap((match) => {
+    const label = (match.handle as CrumbHandle | undefined)?.crumb
+    return label ? [{ label, to: match.pathname }] : []
+  })
 
   if (project.isPending) return <Loading />
   if (project.isError) {
@@ -41,10 +43,20 @@ export default function ProjectLayout() {
             <li>
               <Link to="/projects">프로젝트</Link>
             </li>
-            <li aria-current={crumb ? undefined : 'page'}>
-              {crumb ? <Link to={`/projects/${projectId}`}>{project.data.name}</Link> : project.data.name}
+            <li aria-current={crumbs.length ? undefined : 'page'}>
+              {crumbs.length ? <Link to={`/projects/${projectId}`}>{project.data.name}</Link> : project.data.name}
             </li>
-            {crumb && <li aria-current="page">{crumb}</li>}
+            {crumbs.map((crumb, i) =>
+              i === crumbs.length - 1 ? (
+                <li key={crumb.to} aria-current="page">
+                  {crumb.label}
+                </li>
+              ) : (
+                <li key={crumb.to}>
+                  <Link to={crumb.to}>{crumb.label}</Link>
+                </li>
+              ),
+            )}
           </ol>
         </nav>
         <h1 className="page-head__title">{project.data.name}</h1>

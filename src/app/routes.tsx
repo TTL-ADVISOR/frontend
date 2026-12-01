@@ -2,10 +2,12 @@ import type { RouteObject } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import Layout from '../components/Layout'
 import RequireAuth from '../features/auth/RequireAuth'
+import EndpointDetailPage from '../pages/EndpointDetailPage'
 import ErrorPage from '../pages/ErrorPage'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
 import NotFoundPage from '../pages/NotFoundPage'
+import ProjectAnalysisPage from '../pages/ProjectAnalysisPage'
 import ProjectLayout from '../pages/ProjectLayout'
 import ProjectLogsPage from '../pages/ProjectLogsPage'
 import ProjectOverviewPage from '../pages/ProjectOverviewPage'
@@ -36,13 +38,25 @@ export const routes: RouteObject[] = [
         children: [
           { path: 'projects', element: <ProjectsPage /> },
           {
-            // 프로젝트 워크스페이스: 개요 · 로그 · 정책 · 설정 (분석은 API가 생기면 더한다)
+             // 프로젝트 워크스페이스: 개요 · 로그 · 정책 · 분석 · 설정
             path: 'projects/:projectId',
             element: <ProjectLayout />,
             children: [
               { index: true, element: <ProjectOverviewPage /> },
               { path: 'logs', element: <ProjectLogsPage />, handle: { crumb: '로그' } },
               { path: 'policies', element: <ProjectPoliciesPage />, handle: { crumb: '정책' } },
+              {
+                path: 'analysis',
+                handle: { crumb: '분석' },
+                children: [
+                  { index: true, element: <ProjectAnalysisPage /> },
+                  {
+                    path: ':analysisId/endpoints/:resultId',
+                    element: <EndpointDetailPage />,
+                    handle: { crumb: '엔드포인트' },
+                  },
+                ],
+              },
               { path: 'settings', element: <ProjectSettingsPage />, handle: { crumb: '설정' } },
             ],
           },

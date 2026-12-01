@@ -32,6 +32,8 @@ type Json = Record<string, unknown> | unknown[]
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
   /** 객체면 JSON으로 보내고, FormData면 그대로 보낸다 (multipart 업로드). */
   body?: Json | FormData
+  /** 응답을 JSON 대신 글 그대로 받는다 (설정 내보내기의 YAML 등). 기본은 json */
+  responseType?: 'json' | 'text'
 }
 
 /** 쓰기 요청에는 CSRF 토큰을 붙인다 (서버가 XSRF-TOKEN 쿠키로 내려준 값을 X-XSRF-TOKEN 헤더로). */
@@ -72,7 +74,7 @@ export async function refreshCsrfToken(): Promise<void> {
 }
 
 async function request<T>(path: string, options: RequestOptions): Promise<T> {
-  const { body, headers, ...rest } = options
+  const { body, headers, responseType = 'json', ...rest } = options
   const isForm = body instanceof FormData
   const method = (rest.method ?? 'GET').toUpperCase()
   const csrfToken = UNSAFE_METHODS.has(method) ? readCookie(CSRF_COOKIE) : null
@@ -103,6 +105,7 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
   if (response.status === 204 || response.headers.get('Content-Length') === '0') {
     return undefined as T
   }
+  if (responseType === 'text') return (await response.text()) as T
   return (await response.json()) as T
 }
 

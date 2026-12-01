@@ -1,12 +1,15 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
+import { msw } from 'msw/vite'
 import { defineConfig, loadEnv } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  // 개발용 목(npm run dev:mock)일 때만 MSW 워커 스크립트를 개발 서버에서 내준다. 빌드 결과에는 넣지 않는다
+  const mockApi = command === 'serve' && env.VITE_MOCK_API === 'on'
   return {
-    plugins: [react()],
+    plugins: [react(), mockApi && msw({ mode: 'worker-only' })],
     server: {
       port: 5173,
       // 개발 중에는 /api를 백엔드로 넘긴다 (운영에서는 nginx가 같은 역할).

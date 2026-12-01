@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router'
 import { isInProgress, type UploadDetail } from '../../api/uploads'
 import Icon from '../../components/Icon'
 import { ErrorMessage, Loading } from '../../components/QueryState'
@@ -81,6 +82,9 @@ function Body({ upload }: { upload: UploadDetail }) {
             )}
           </dl>
           <ErrorSamples upload={upload} />
+          <p className="upload-detail__next">
+            <Link to={`/projects/${upload.projectId}/analysis?upload=${upload.id}`}>이 로그로 분석하기</Link>
+          </p>
         </div>
       )
     case 'FAILED':
