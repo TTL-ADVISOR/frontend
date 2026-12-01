@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { AnalysisParams, CurvePoint, EndpointDetail as Detail } from '../../api/analyses'
 import CurveChart from './CurveChart'
-import { formatBytes, formatCount, formatMillis, formatRate, formatSeconds, VERDICT_LABELS } from './format'
+import { formatBytes, formatCount, formatLatency, formatMillis, formatRate, formatSeconds, VERDICT_LABELS } from './format'
 import { DEFAULT_PARAMS, exceedsStaleness, exceedsStaleRate, recommend, type RecommendParams } from './recommend'
 
 interface Props {
@@ -72,7 +72,7 @@ export default function EndpointDetail({ detail, analysisParams }: Props) {
         <Stat label="요청 수" value={formatCount(detail.requestCount)} />
         <Stat label="고유 키" value={formatCount(detail.uniqueKeys)} />
         <Stat label="쓰기 비율" value={formatRate(detail.writeRatio)} />
-        {detail.avgLatencyMs !== null && <Stat label="평균 응답 시간" value={`${detail.avgLatencyMs}ms`} />}
+        {detail.avgLatencyMs !== null && <Stat label="평균 응답 시간" value={formatLatency(detail.avgLatencyMs)} />}
         {detail.medianChangeIntervalSec !== null && (
           <Stat label="관측된 변경 주기" value={formatSeconds(detail.medianChangeIntervalSec)} />
         )}

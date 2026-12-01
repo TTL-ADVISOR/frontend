@@ -34,6 +34,9 @@ export function formatSeconds(totalSec: number): string {
 /** 밀리초 합을 길이로: 8,120,400 → "2시간 15분" */
 export const formatMillis = (ms: number) => formatSeconds(ms / 1000)
 
+/** 평균 응답 시간처럼 밀리초 그대로 보여 주는 값. 소수 한 자리까지: 50.97460090015044 → "51ms", 48.25 → "48.3ms" */
+export const formatLatency = (ms: number) => `${Math.round(ms * 10) / 10}ms`
+
 /**
  * 비율(0~1)을 퍼센트로. 10% 이상은 정수, 그보다 작으면 소수 한 자리까지 쓴다 (0.004 → "0.4%").
  * 오래된 응답처럼 작은 값이 1% 기준과 비교되므로 작은 값은 자르지 않는다.
