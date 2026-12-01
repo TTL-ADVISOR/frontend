@@ -180,17 +180,6 @@ function NavItem({ to, icon, label, end }: { to: string; icon: IconName; label: 
   )
 }
 
-/** 아직 만들지 않은 메뉴. 자리만 보여 준다 */
-function SoonItem({ icon, label }: { icon: IconName; label: string }) {
-  return (
-    <span className="sidebar__item sidebar__item--soon" aria-disabled="true" title={`${label} (준비 중)`}>
-      <Icon name={icon} />
-      <span className="sidebar__label">{label}</span>
-      <span className="sidebar__soon">준비 중</span>
-    </span>
-  )
-}
-
 function Account() {
   const me = useMe()
   const logout = useLogout()
