@@ -26,6 +26,26 @@ http://localhost:5173 에서 열립니다. `/api` 요청은 개발 서버가 백
 | `npm run build` | 타입 검사 후 빌드 |
 | `npm run lint` | oxlint |
 
+## Docker
+
+빌드한 파일을 nginx가 서빙하고, `/api`는 백엔드로 넘깁니다 (`docker/default.conf.template`).
+
+```bash
+docker build -t ttl-advisor-frontend .
+```
+
+```bash
+docker run --rm -p 8081:80 -e BACKEND_URL=http://host.docker.internal:8080 ttl-advisor-frontend
+```
+
+| 환경 변수 | 기본값 | 설명 |
+|---|---|---|
+| `BACKEND_URL` | `http://backend:8080` | `/api` 요청을 넘길 주소. 끝에 `/`를 붙이지 않습니다 |
+
+- 브라우저가 보낸 `Host`를 그대로 넘겨서, 세션·CSRF 쿠키와 `X-XSRF-TOKEN` 헤더가 같은 출처 요청으로 동작합니다.
+- 앞에 HTTPS 프록시를 두면 `X-Forwarded-Proto`를 보내 주세요. 백엔드가 쿠키에 `Secure`를 붙이는 근거입니다.
+- 전체 실행(`docker compose up`)은 백엔드 저장소의 B14에서 구성합니다.
+
 ## 구조
 
 ```
