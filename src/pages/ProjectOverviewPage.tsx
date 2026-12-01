@@ -121,7 +121,7 @@ function Summary({ projectId, uploads }: { projectId: number; uploads: UploadSum
           </h2>
           <Link to={logsPath}>모두 보기</Link>
         </div>
-        <table className="data-table">
+        <table className="data-table recent-table">
           <thead>
             <tr>
               <th scope="col">파일</th>

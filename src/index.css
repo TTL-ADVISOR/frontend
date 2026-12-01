@@ -1256,6 +1256,24 @@ code {
   white-space: nowrap;
 }
 
+/* 좁은 화면에서는 올린 시각을 빼서 파일 이름 자리를 남긴다 */
+@media (max-width: 640px) {
+  .recent-table th:nth-child(4),
+  .recent-table td:nth-child(4) {
+    display: none;
+  }
+
+  .recent-table th,
+  .recent-table td {
+    padding: 0 10px;
+  }
+
+  .recent-table th:not(.data-table__mono),
+  .recent-table td {
+    white-space: nowrap;
+  }
+}
+
 /* 상태 표시: 글자색과 옅은 바탕을 짝으로, 항상 글자와 함께 */
 .badge,
 .project-status {
