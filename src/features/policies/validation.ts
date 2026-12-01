@@ -1,11 +1,12 @@
 import { PATTERN_MAX, STALENESS_MAX } from '../../api/policies'
 
-/** 변수 구간: `:` 뒤에 영문자로 시작하는 이름 */
-const VARIABLE = /^:[A-Za-z][A-Za-z0-9_]*$/
+/** 변수 구간: `:` 뒤에 영문자나 _로 시작하는 이름 (서버와 같은 규칙) */
+const VARIABLE = /^:[A-Za-z_][A-Za-z0-9_]*$/
 
 /**
  * 패턴 형식 (API.md 3-2): `/`로 시작하고, 변하는 구간은 `:이름`으로 쓴다. 통과하면 null.
- * 서버보다 조금 더 엄격하게 본다: 쿼리·공백·빈 구간처럼 로그의 경로와 절대 맞지 않을 모양을 미리 막는다.
+ * 서버(B5 PathNormalizer.validatePattern)와 같은 기준이다. `/files:batchGet`처럼 `:`가 중간에 있는 구간은 고정 글자다.
+ * 하나만 더 막는다: `{slug}`는 흔한 실수이고 로그 경로와 맞지 않는다.
  */
 export function validatePattern(raw: string): string | null {
   const pattern = raw.trim()
@@ -19,15 +20,10 @@ export function validatePattern(raw: string): string | null {
   // 끝의 /는 서버가 다른 패턴으로 구분하므로 받는다 (/users/:id/ 같은 경로를 쓰는 API가 있다)
   const segments = pattern.slice(1).replace(/\/$/, '').split('/')
   if (segments.some((segment) => segment === '')) return '빈 구간(//)이 있어요. /를 하나만 써 주세요.'
-  const names = new Set<string>()
-  for (const segment of segments) {
-    const looksVariable = segment.includes(':') || /[{}*]/.test(segment)
-    if (!looksVariable) continue
-    if (!VARIABLE.test(segment)) return '바뀌는 구간은 :이름 형식으로 써 주세요.'
-    if (names.has(segment)) return `같은 변수 이름(${segment})을 두 번 썼어요.`
-    names.add(segment)
-  }
-  return null
+  const wrong = segments.some(
+    (segment) => (segment.startsWith(':') && !VARIABLE.test(segment)) || /^\{.*\}$/.test(segment),
+  )
+  return wrong ? '바뀌는 구간은 :이름 형식으로 써 주세요.' : null
 }
 
 /** 허용 staleness 입력: 비우면 null(제한 없음), 1 이상의 정수 초. 통과하면 null */
@@ -67,7 +63,7 @@ export function findDuplicates(rows: readonly PatternRow[]): Map<number, string>
     const pattern = row.pattern.trim()
     if (pattern === '') return
     const exactKey = `${row.method} ${pattern}`
-    const shapeKey = `${row.method} ${pattern.replace(/:[^/]*/g, ':')}`
+    const shapeKey = `${row.method} ${pattern.replace(/(?<=\/):[A-Za-z0-9_]+/g, ':')}`
     const earlier = exact.get(exactKey) ?? (row.isCustomPattern ? shapes.get(shapeKey) : undefined)
     if (earlier !== undefined) {
       duplicates.set(index, earlier)

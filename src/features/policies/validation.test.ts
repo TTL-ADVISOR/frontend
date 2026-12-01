@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { findDuplicates, readableSeconds, validatePattern, validateStaleness } from './validation'
 
 describe('validatePattern', () => {
-  it.each(['/', '/products/:id', '/posts/:slug/comments', '/users/:userId/', '/v1/orders/:order_id'])(
-    '%s는 통과한다',
-    (pattern) => {
-      expect(validatePattern(pattern)).toBeNull()
-    },
-  )
+  it.each([
+    '/',
+    '/products/:id',
+    '/posts/:slug/comments',
+    '/users/:userId/',
+    '/v1/orders/:order_id',
+    '/a/:_x',
+    '/files:batchGet',
+    '/a/:id/b/:id',
+  ])('%s는 통과한다', (pattern) => {
+    expect(validatePattern(pattern)).toBeNull()
+  })
 
   it.each([
     ['', '패턴을 입력해 주세요.'],
@@ -18,8 +24,6 @@ describe('validatePattern', () => {
     ['/posts/{slug}', '바뀌는 구간은 :이름 형식으로 써 주세요.'],
     ['/posts/:', '바뀌는 구간은 :이름 형식으로 써 주세요.'],
     ['/posts/:1st', '바뀌는 구간은 :이름 형식으로 써 주세요.'],
-    ['/posts/a:b', '바뀌는 구간은 :이름 형식으로 써 주세요.'],
-    ['/a/:id/b/:id', '같은 변수 이름(:id)을 두 번 썼어요.'],
     [`/${'a'.repeat(255)}`, '패턴은 255자까지 쓸 수 있어요.'],
   ])('%s → %s', (pattern, message) => {
     expect(validatePattern(pattern)).toBe(message)
