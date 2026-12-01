@@ -30,14 +30,44 @@ describe('프로젝트 목록 화면', () => {
     renderRoute('/projects')
 
     // 로그인 확인이 끝난 뒤 목록을 불러오는 동안의 표시
-    expect(await screen.findByText('프로젝트를 불러오는 중…')).toHaveAttribute('role', 'status')
-    const list = await screen.findByRole('list', { name: '프로젝트 목록' })
-    const items = within(list).getAllByRole('listitem')
-    expect(items).toHaveLength(2)
-    expect(within(items[0]).getByRole('link', { name: '주문 API' })).toHaveAttribute('href', '/projects/2')
-    expect(items[0]).toHaveTextContent('3개')
-    expect(items[0]).toHaveTextContent('분석있음')
-    expect(items[1]).toHaveTextContent('분석없음')
+    expect((await screen.findByText('프로젝트를 불러오는 중…')).closest('[role="status"]')).toBeInTheDocument()
+    const table = await screen.findByRole('table', { name: '프로젝트 목록' })
+    // 머리글 줄을 뺀 프로젝트 줄. 기본은 최근 만든 순
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(2)
+    expect(within(rows[0]).getByRole('link', { name: '주문 API' })).toHaveAttribute('href', '/projects/2')
+    expect(rows[0]).toHaveTextContent('분석 있음')
+    expect(rows[0]).toHaveTextContent('3개')
+    expect(rows[1]).toHaveTextContent('로그 필요')
+  })
+
+  it('이름으로 찾고, 이름순으로 정렬한다', async () => {
+    server.use(
+      http.get('/api/projects', () =>
+        HttpResponse.json([
+          summary({ id: 3, name: '결제 API', createdAt: '2026-11-25T00:00:00.000Z', uploadCount: 1 }),
+          summary({ id: 2, name: '주문 API', createdAt: '2026-11-24T00:00:00.000Z' }),
+          summary({ id: 1, name: '가격 API', createdAt: '2026-11-23T00:00:00.000Z' }),
+        ]),
+      ),
+    )
+
+    renderRoute('/projects')
+    const table = await screen.findByRole('table', { name: '프로젝트 목록' })
+    const names = () => within(table).getAllByRole('link').map((link) => link.textContent)
+    expect(names()).toEqual(['결제 API', '주문 API', '가격 API'])
+    expect(within(table).getByRole('link', { name: '결제 API' }).closest('tr')).toHaveTextContent('분석 전')
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: '정렬' }), '이름순')
+    expect(names()).toEqual(['가격 API', '결제 API', '주문 API'])
+
+    await userEvent.type(screen.getByRole('searchbox', { name: '프로젝트 검색' }), '주문')
+    expect(names()).toEqual(['주문 API'])
+
+    await userEvent.clear(screen.getByRole('searchbox', { name: '프로젝트 검색' }))
+    await userEvent.type(screen.getByRole('searchbox', { name: '프로젝트 검색' }), '배송')
+    expect(screen.queryByRole('table', { name: '프로젝트 목록' })).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('‘배송’와 맞는 프로젝트가 없어요.')
   })
 
   it('프로젝트가 없으면 빈 상태를 안내한다', async () => {
@@ -45,7 +75,7 @@ describe('프로젝트 목록 화면', () => {
 
     renderRoute('/projects')
 
-    expect(await screen.findByText('아직 프로젝트가 없습니다')).toBeInTheDocument()
+    expect(await screen.findByText('아직 프로젝트가 없어요')).toBeInTheDocument()
   })
 
   it('불러오기에 실패하면 에러와 다시 시도 버튼을 보여 주고, 다시 시도하면 목록을 보여 준다', async () => {
@@ -62,7 +92,7 @@ describe('프로젝트 목록 화면', () => {
     renderRoute('/projects')
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('서버 오류가 발생했습니다.')
+    expect(alert).toHaveTextContent('서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.')
     await userEvent.click(within(alert).getByRole('button', { name: '다시 시도' }))
     expect(await screen.findByRole('link', { name: '상품 API' })).toBeInTheDocument()
   })
@@ -78,6 +108,7 @@ describe('프로젝트 생성', () => {
         return HttpResponse.json({ id: 5, name: '결제 API', createdAt: '2026-11-24T01:00:00.000Z' }, { status: 201 })
       }),
       http.get('/api/projects/5', () => HttpResponse.json(summary({ id: 5, name: '결제 API' }))),
+      http.get('/api/projects/5/uploads', () => HttpResponse.json([])),
     )
 
     const { router } = renderRoute('/projects')
@@ -148,6 +179,7 @@ describe('프로젝트 생성', () => {
         return HttpResponse.json({ id: 9, name: 'a', createdAt: '2026-11-24T01:00:00.000Z' }, { status: 201 })
       }),
       http.get('/api/projects/9', () => HttpResponse.json(summary({ id: 9, name: 'a' }))),
+      http.get('/api/projects/9/uploads', () => HttpResponse.json([])),
     )
 
     renderRoute('/projects')
@@ -172,7 +204,7 @@ describe('프로젝트 화면', () => {
 
     renderRoute('/projects/404')
 
-    expect(await screen.findByRole('heading', { name: '프로젝트를 찾을 수 없습니다' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '프로젝트를 찾을 수 없어요' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '프로젝트 목록으로' })).toBeInTheDocument()
   })
 })
