@@ -1,7 +1,15 @@
 import { useState } from 'react'
 import type { AnalysisParams, CurvePoint, EndpointDetail as Detail } from '../../api/analyses'
 import CurveChart from './CurveChart'
-import { formatBytes, formatCount, formatLatency, formatMillis, formatRate, formatSeconds, VERDICT_LABELS } from './format'
+import {
+  formatBytes,
+  formatCount,
+  formatLatency,
+  formatMillis,
+  formatRate,
+  formatSeconds,
+  VERDICT_LABELS,
+} from './format'
 import { DEFAULT_PARAMS, exceedsStaleness, exceedsStaleRate, recommend, type RecommendParams } from './recommend'
 
 interface Props {
