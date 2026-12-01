@@ -60,7 +60,7 @@ export default function AnalysisDashboard({ analysis, upload, showFilename }: Pr
 
       <ExcludedNote excluded={analysis.params.excludedTtlsSec} upload={upload} />
 
-      <EndpointTable endpoints={endpoints} />
+      <EndpointTable analysisId={analysis.id} endpoints={endpoints} />
     </section>
   )
 }

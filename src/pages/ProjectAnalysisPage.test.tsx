@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -187,5 +187,64 @@ describe('분석 대시보드', () => {
     setup({ uploads: [] })
     renderRoute('/projects/1/analysis')
     expect(await screen.findByRole('link', { name: '로그를 올려 주세요' })).toHaveAttribute('href', '/projects/1/logs')
+  })
+})
+
+describe('엔드포인트 상세', () => {
+  const open = (resultId: number) => {
+    setup({ latestAnalysisId: 7, analyses: done })
+    return renderRoute(`/projects/1/analysis/7/endpoints/${resultId}`)
+  }
+
+  it('표에서 엔드포인트를 누르면 추천과 근거, 곡선, TTL별 값을 보여 준다', async () => {
+    setup({ latestAnalysisId: 7, analyses: done })
+    const { router } = renderRoute('/projects/1/analysis')
+
+    await userEvent.click(await screen.findByRole('link', { name: 'GET /products/:id' }))
+
+    expect(router.state.location.pathname).toBe('/projects/1/analysis/7/endpoints/31')
+    const pick = await screen.findByRole('region', { name: '추천' })
+    expect(pick).toHaveTextContent('추천 TTL1분60초')
+    expect(pick).toHaveTextContent('TTL 60초에서 최대 히트율 77%의 90%에 도달')
+    expect(screen.getByRole('img', { name: /추천 TTL은 1분\(히트율 74%\)/ })).toBeInTheDocument()
+    expect(within(screen.getByRole('table', { name: 'TTL별 값' })).getAllByRole('rowheader')).toHaveLength(10)
+    const crumbs = screen.getByRole('navigation', { name: '현재 위치' })
+    expect(within(crumbs).getByRole('link', { name: '분석' })).toHaveAttribute('href', '/projects/1/analysis')
+  })
+
+  it('허용 staleness를 바꾸면 서버를 다시 부르지 않고 추천을 다시 계산하고, 되돌릴 수 있다', async () => {
+    let calls = 0
+    open(31)
+    server.events.on('request:start', ({ request }) => {
+      if (request.url.includes('/analyses/')) calls += 1
+    })
+    const slider = await screen.findByRole('slider', { name: '허용 staleness' })
+    expect(slider).toHaveAttribute('aria-valuetext', '제한 없음')
+    const before = calls
+
+    // 눈금: 1초, 5초, 10초, 30초, … → 30초
+    fireEvent.change(slider, { target: { value: '3' } })
+
+    const pick = screen.getByRole('region', { name: '추천' })
+    expect(pick).toHaveTextContent('추천 TTL30초')
+    expect(pick).toHaveTextContent('TTL 30초에서 최대 히트율 55%의 90%에 도달')
+    expect(screen.getAllByText('허용 staleness 초과').length).toBeGreaterThan(0)
+    expect(calls).toBe(before)
+    server.events.removeAllListeners()
+
+    await userEvent.click(screen.getByRole('button', { name: '분석 값(제한 없음)으로 되돌리기' }))
+    expect(pick).toHaveTextContent('추천 TTL1분60초')
+  })
+
+  it('데이터가 부족하면 곡선 대신 이유를 보여 준다', async () => {
+    open(37)
+    expect(await screen.findByRole('region', { name: '추천' })).toHaveTextContent('데이터 부족')
+    expect(screen.getByText('곡선을 그리지 않았어요')).toBeInTheDocument()
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument()
+  })
+
+  it('없는 결과면 오류를 보여 준다', async () => {
+    open(999)
+    expect(await screen.findByRole('alert')).toHaveTextContent('엔드포인트 결과를 찾을 수 없어요.')
   })
 })

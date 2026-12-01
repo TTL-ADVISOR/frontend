@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router'
 import type { EndpointResult, Verdict } from '../../api/analyses'
 import Icon from '../../components/Icon'
 import { endpointName, formatCount, formatRate, formatSeconds, VERDICT_LABELS } from './format'
@@ -20,6 +21,7 @@ const FILTERS: { value: VerdictFilter; label: string }[] = [
 ]
 
 interface Props {
+  analysisId: number
   endpoints: EndpointResult[]
 }
 
@@ -27,7 +29,8 @@ interface Props {
  * 엔드포인트 표: 경로 검색 + 판정 거르기 + 열 머리 정렬. 기본은 요청 수가 많은 순(서버 순서)이다.
  * 정렬·필터는 받은 결과 안에서 한다 (API.md 4-3). 판정은 추천 TTL 열에 함께 쓴다 (캐시 추천이면 TTL, 아니면 판정).
  */
-export default function EndpointTable({ endpoints }: Props) {
+export default function EndpointTable({ analysisId, endpoints }: Props) {
+  const { projectId } = useParams()
   const [query, setQuery] = useState('')
   const [verdict, setVerdict] = useState<VerdictFilter>('ALL')
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT)
@@ -113,7 +116,9 @@ export default function EndpointTable({ endpoints }: Props) {
               {shown.map((row) => (
                 <tr key={row.id}>
                   <th scope="row" className="endpoint-table__name">
-                    <code>{endpointName(row)}</code>
+                    <Link to={`/projects/${projectId}/analysis/${analysisId}/endpoints/${row.id}`}>
+                      <code>{endpointName(row)}</code>
+                    </Link>
                   </th>
                   <td className="data-table__num">
                     <Ttl seconds={row.recommendedTtlSec} verdict={row.verdict} />

@@ -61,3 +61,15 @@ export function withJosa(word: string, afterFinal: string, afterVowel: string): 
   const hasFinal = code >= 0 && code < 11172 && code % 28 !== 0
   return `${word}${hasFinal ? afterFinal : afterVowel}`
 }
+
+/** 바이트를 읽기 쉬운 단위로: 9,720,000 → "9.3MB" */
+export function formatBytes(bytes: number): string {
+  const units = ['B', 'KB', 'MB', 'GB']
+  let value = bytes
+  let unit = 0
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024
+    unit += 1
+  }
+  return `${value >= 10 || unit === 0 ? Math.round(value) : Math.round(value * 10) / 10}${units[unit]}`
+}

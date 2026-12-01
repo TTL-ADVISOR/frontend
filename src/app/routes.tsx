@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import Layout from '../components/Layout'
 import RequireAuth from '../features/auth/RequireAuth'
+import EndpointDetailPage from '../pages/EndpointDetailPage'
 import ErrorPage from '../pages/ErrorPage'
 import LandingPage from '../pages/LandingPage'
 import LoginPage from '../pages/LoginPage'
@@ -45,7 +46,14 @@ export const routes: RouteObject[] = [
               {
                 path: 'analysis',
                 handle: { crumb: '분석' },
-                children: [{ index: true, element: <ProjectAnalysisPage /> }],
+                children: [
+                  { index: true, element: <ProjectAnalysisPage /> },
+                  {
+                    path: ':analysisId/endpoints/:resultId',
+                    element: <EndpointDetailPage />,
+                    handle: { crumb: '엔드포인트' },
+                  },
+                ],
               },
               { path: 'settings', element: <ProjectSettingsPage />, handle: { crumb: '설정' } },
             ],

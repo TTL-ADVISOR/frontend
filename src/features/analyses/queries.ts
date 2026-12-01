@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getAnalysis, isAnalysisRunning, runAnalysis } from '../../api/analyses'
+import { getAnalysis, getEndpointResult, isAnalysisRunning, runAnalysis } from '../../api/analyses'
 import type { ProjectSummary } from '../../api/projects'
 import { projectKeys } from '../projects/queries'
 
@@ -8,6 +8,7 @@ export const ANALYSIS_POLL_MS = 1000
 
 export const analysisKeys = {
   detail: (analysisId: number) => ['analyses', analysisId] as const,
+  endpoint: (analysisId: number, resultId: number) => ['analyses', analysisId, 'endpoints', resultId] as const,
 }
 
 /** 분석 한 건. 끝날 때까지(DONE·FAILED) 1초마다 다시 불러온다. 끝난 결과는 바뀌지 않으니 다시 받지 않는다 */
@@ -19,6 +20,15 @@ export function useAnalysis(analysisId: number | null) {
     refetchInterval: (query) =>
       query.state.data && isAnalysisRunning(query.state.data.status) ? ANALYSIS_POLL_MS : false,
     staleTime: (query) => (query.state.data && !isAnalysisRunning(query.state.data.status) ? Infinity : 0),
+  })
+}
+
+/** 엔드포인트 상세. 끝난 분석의 값은 바뀌지 않는다 */
+export function useEndpointResult(analysisId: number, resultId: number) {
+  return useQuery({
+    queryKey: analysisKeys.endpoint(analysisId, resultId),
+    queryFn: () => getEndpointResult(analysisId, resultId),
+    staleTime: Infinity,
   })
 }
 

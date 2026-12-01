@@ -1,4 +1,4 @@
-import type { Analysis, EndpointResult, Verdict } from '../api/analyses'
+import type { Analysis, CurvePoint, EndpointDetail, EndpointResult, Verdict } from '../api/analyses'
 
 /**
  * 분석 API(B9~B11)가 생기기 전에 화면을 만들고 시험하려고 API.md 4-1~4-5 형식대로 지어낸 값.
@@ -6,19 +6,10 @@ import type { Analysis, EndpointResult, Verdict } from '../api/analyses'
  *
  * 로그 기간은 10시간이라 그 절반(5시간)을 넘는 TTL 후보 6시간·1일은 빠지고, 남은 10개로 계산했다고 본다.
  * 곡선과 판정, 근거 문장은 설계 문서 5장의 추천 규칙(허용 staleness 이하이고 오래된 응답 1% 이하인 후보 중,
- * 그 후보들의 최대 히트율의 90%에 처음 닿는 가장 짧은 TTL)과 백엔드 TtlRecommender의 문장 형식을 따른다.
+ * 그 후보들의 최대 히트율의 90%에 처음 닿는 가장 짧은 TTL)과 백엔드 TtlRecommender의 문장 형식을 따른다 (recommend.test.ts가 확인한다).
  */
 export const CANDIDATE_TTLS = [1, 5, 10, 30, 60, 120, 300, 600, 1800, 3600]
 export const EXCLUDED_TTLS = [21600, 86400]
-
-/** 곡선 한 점 (4-4 points). hit·stale은 퍼센트로 적고 비율로 바꾼다 */
-export interface MockPoint {
-  ttlSec: number
-  hitRate: number
-  staleRate: number
-  savedBackendMs: number
-  peakMemoryBytes: number
-}
 
 interface MockEndpoint {
   id: number
@@ -174,7 +165,7 @@ export const MOCK_ENDPOINTS: readonly MockEndpoint[] = [
 ]
 
 /** 곡선 점: 아끼는 시간 = 요청 수 × 히트율 × 평균 응답 시간, 메모리 = 살아 있는 키 수 × 평균 응답 크기 */
-export function pointsOf(endpoint: MockEndpoint): MockPoint[] {
+export function pointsOf(endpoint: MockEndpoint): CurvePoint[] {
   return endpoint.hit.map((hit, i) => {
     const ttlSec = CANDIDATE_TTLS[i]
     const alive = Math.min(endpoint.uniqueKeys, Math.ceil(endpoint.uniqueKeys * (1 - Math.exp(-ttlSec / 900))))
@@ -260,4 +251,17 @@ export function unfinishedAnalysis(
 
 export function findMockEndpoint(resultId: number): MockEndpoint | undefined {
   return MOCK_ENDPOINTS.find((endpoint) => endpoint.id === resultId)
+}
+
+/** 4-4 응답 */
+export function endpointDetail(resultId: number): EndpointDetail | undefined {
+  const endpoint = findMockEndpoint(resultId)
+  if (!endpoint) return undefined
+  return {
+    ...rowOf(endpoint),
+    medianChangeIntervalSec: endpoint.medianChangeIntervalSec,
+    maxStalenessSec: endpoint.maxStalenessSec,
+    reason: endpoint.reason,
+    points: pointsOf(endpoint),
+  }
 }

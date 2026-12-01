@@ -91,3 +91,26 @@ export function runAnalysis(uploadId: number): Promise<AnalysisAccepted> {
 export function getAnalysis(analysisId: number): Promise<Analysis> {
   return apiFetch(`/analyses/${analysisId}`)
 }
+
+/** 4-4 곡선 한 점: TTL 후보 하나의 시뮬레이션 결과 */
+export interface CurvePoint {
+  ttlSec: number
+  hitRate: number
+  staleRate: number
+  savedBackendMs: number
+  peakMemoryBytes: number
+}
+
+/** 4-4 엔드포인트 상세 */
+export interface EndpointDetail extends EndpointResult {
+  medianChangeIntervalSec: number | null
+  /** 이 분석에 적용된 허용 staleness (정책 스냅샷 또는 기본값). null이면 제한 없음 */
+  maxStalenessSec: number | null
+  reason: string
+  /** ttlSec 오름차순 */
+  points: CurvePoint[]
+}
+
+export function getEndpointResult(analysisId: number, resultId: number): Promise<EndpointDetail> {
+  return apiFetch(`/analyses/${analysisId}/endpoints/${resultId}`)
+}

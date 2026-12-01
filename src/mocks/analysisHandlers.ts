@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import type { Analysis } from '../api/analyses'
-import { doneAnalysis, unfinishedAnalysis } from './analysisData'
+import { doneAnalysis, endpointDetail, unfinishedAnalysis } from './analysisData'
 
 const error = (status: number, code: string, message: string, details: Record<string, unknown> = {}) =>
   HttpResponse.json({ code, message, details }, { status })
@@ -30,7 +30,7 @@ export interface AnalysisMockOptions {
 }
 
 /**
- * 분석 API(4-1, 4-3)를 흉내 내는 MSW 핸들러. 분석은 조회할 때마다 한 단계씩 진행한다.
+ * 분석 API(4-1, 4-3, 4-4)를 흉내 내는 MSW 핸들러. 분석은 조회할 때마다 한 단계씩 진행한다.
  * 테스트는 조회 수로 진행을 정하고, 개발용 목은 1초 폴링이라 몇 초 뒤 끝난다.
  */
 export function analysisHandlers(options: AnalysisMockOptions = {}) {
@@ -76,6 +76,17 @@ export function analysisHandlers(options: AnalysisMockOptions = {}) {
       const state = stateOf(run)
       run.polls += 1
       return HttpResponse.json(state)
+    }),
+
+    http.get('/api/analyses/:analysisId/endpoints/:resultId', ({ params }) => {
+      const run = runs.get(Number(params.analysisId))
+      if (!run) return error(404, 'ANALYSIS_NOT_FOUND', '분석을 찾을 수 없습니다.')
+      if (run.polls < run.pollsUntilFinished || run.outcome !== 'DONE') {
+        return error(409, 'ANALYSIS_NOT_DONE', '완료되지 않은 분석입니다.')
+      }
+      const detail = endpointDetail(Number(params.resultId))
+      if (!detail) return error(404, 'ENDPOINT_RESULT_NOT_FOUND', '엔드포인트 결과를 찾을 수 없습니다.')
+      return HttpResponse.json(detail)
     }),
   ]
 }
