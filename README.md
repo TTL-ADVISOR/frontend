@@ -45,7 +45,7 @@ docker run --rm -p 8081:80 -e BACKEND_URL=http://host.docker.internal:8080 ttl-a
 
 - 브라우저가 보낸 `Host`를 그대로 넘겨서, 세션·CSRF 쿠키와 `X-XSRF-TOKEN` 헤더가 같은 출처 요청으로 동작합니다.
 - 앞에 HTTPS 프록시를 두면 `X-Forwarded-Proto`를 보내 주세요. 백엔드가 쿠키에 `Secure`를 붙이는 근거입니다.
-- 전체 실행(`docker compose up`)은 백엔드 저장소의 B14에서 구성합니다.
+- 전체 실행(`docker compose up`)은 [백엔드 저장소](https://github.com/TTL-ADVISOR/backend#전체-실행-docker)에서 합니다.
 
 ## 구조
 
