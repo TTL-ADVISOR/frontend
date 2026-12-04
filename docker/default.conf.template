@@ -6,6 +6,19 @@ map $http_x_forwarded_proto $forwarded_proto {
     ''      $scheme;
 }
 
+# 80·443이 아닌 포트로 접속해도 백엔드가 같은 출처로 보게, 브라우저가 쓴 포트도 알려 준다.
+# 알리지 않으면 백엔드가 X-Forwarded-Proto 때문에 포트를 80(https면 443)으로 보고, Origin의 포트와 달라 POST가 CORS 403이 된다.
+# 앞에 프록시가 이미 포트를 보냈으면 그대로 쓰고, 없으면 Host의 포트를 쓴다. 둘 다 없으면 헤더를 보내지 않는다 (기본 포트)
+map $http_host $host_port {
+    ~:(?<port>\d+)$ $port;
+    default          '';
+}
+
+map $http_x_forwarded_port $forwarded_port {
+    default $http_x_forwarded_port;
+    ''      $host_port;
+}
+
 server {
     listen 80;
     server_name _;
@@ -30,6 +43,7 @@ server {
         proxy_set_header X-Real-IP         $remote_addr;
         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_set_header X-Forwarded-Port  $forwarded_port;
         # 세션(SESSION)·CSRF(XSRF-TOKEN) 쿠키와 X-XSRF-TOKEN 헤더는 따로 건드리지 않아 그대로 오간다
 
         # 로그 업로드는 100MB까지다. 한도 초과 안내(413 FILE_TOO_LARGE)는 백엔드가 하도록 multipart 여유를 둔다
