@@ -1141,6 +1141,11 @@ code {
   margin: 0;
 }
 
+/* 검색 결과나 긴 이름으로 세로 스크롤이 생겨도 표의 가용 너비를 유지한다. */
+:root:has(.project-table-wrap) {
+  scrollbar-gutter: stable;
+}
+
 .project-table-wrap {
   gap: 12px;
 }
@@ -1153,8 +1158,14 @@ code {
   gap: 12px;
 }
 
+.list-toolbar__search,
+.list-toolbar__select {
+  position: relative;
+}
+
 .list-toolbar__search {
   flex: 1 1 240px;
+  min-width: 0;
   max-width: 320px;
 }
 
@@ -1162,11 +1173,44 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  margin-inline-start: auto;
   font-size: 0.875rem;
 }
 
-.list-toolbar__sort .input {
-  width: auto;
+.list-toolbar .input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.list-toolbar__icon {
+  position: absolute;
+  inset-block-start: 50%;
+  width: 16px;
+  height: 16px;
+  color: var(--color-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.list-toolbar__search .input {
+  padding-inline-start: 36px;
+}
+
+.list-toolbar__search .list-toolbar__icon {
+  inset-inline-start: 12px;
+}
+
+.list-toolbar__select .input {
+  appearance: none;
+  padding-inline-end: 36px;
+  cursor: pointer;
+}
+
+.list-toolbar__select .list-toolbar__icon {
+  inset-inline-end: 12px;
 }
 
 .list-toolbar__none {
@@ -1174,7 +1218,7 @@ code {
   padding: 24px 0;
 }
 
-/* 표 공통: 옅은 머리 띠 + 줄 구분선, 숫자는 오른쪽 정렬 */
+/* 표 공통: 옅은 머리 띠 + 줄 구분선 */
 .project-table,
 .data-table {
   width: 100%;
@@ -1182,6 +1226,7 @@ code {
 }
 
 .project-table {
+  table-layout: fixed;
   font-size: 0.9375rem;
 }
 
@@ -1229,16 +1274,36 @@ code {
   text-decoration: underline;
 }
 
-.project-table .project-table__num,
+.project-table .project-table__status,
+.project-table .project-table__num {
+  text-align: center;
+}
+
+/* 결과가 바뀌어도 열 위치를 유지하고, 프로젝트명이 남는 너비를 쓴다. */
+.project-table thead .project-table__status {
+  width: 18%;
+}
+
+.project-table thead .project-table__num {
+  width: 14%;
+}
+
+.project-table thead .project-table__date {
+  width: 27%;
+}
+
+.project-table__num {
+  font-variant-numeric: tabular-nums;
+}
+
 .data-table .data-table__num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.project-table__date {
+.project-table td.project-table__date {
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .data-table tbody th {
@@ -1319,8 +1384,19 @@ code {
 }
 
 @media (max-width: 640px) {
-  .project-table thead th:nth-child(4),
-  .project-table td:nth-child(4) {
+  .project-table :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .project-table thead .project-table__status {
+    width: 6rem;
+  }
+
+  .project-table thead .project-table__num {
+    width: 4.25rem;
+  }
+
+  .project-table .project-table__date {
     display: none;
   }
 }
