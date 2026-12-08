@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import { EMAIL_MAX, PASSWORD_MAX, USER_NAME_MAX, type SignupInput } from '../api/auth'
 import { ApiError } from '../api/client'
 import FormField from '../features/auth/FormField'
+import SocialLogin from '../features/auth/SocialLogin'
 import { useMe, useSignup } from '../features/auth/queries'
 import { useFieldErrors } from '../features/auth/useFieldErrors'
 import { safeNextPath, validateSignup, type SignupValues } from '../features/auth/validation'
@@ -123,6 +124,7 @@ export default function SignupPage() {
           {mutation.isPending ? '가입하는 중…' : '가입하기'}
         </button>
       </form>
+      <SocialLogin next={next} />
       <p className="auth__switch muted">
         이미 계정이 있으신가요? <Link to={loginHref}>로그인</Link>
       </p>

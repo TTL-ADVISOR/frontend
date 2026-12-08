@@ -180,6 +180,28 @@ describe('로그인', () => {
   })
 })
 
+describe('소셜 로그인', () => {
+  it('서버가 켠 제공자만 링크로 보여 주고, 가려던 화면을 함께 넘긴다', async () => {
+    server.use(
+      loggedOut,
+      http.get('/api/auth/oauth2/providers', () => HttpResponse.json({ providers: ['github'] })),
+    )
+    renderRoute('/login?next=%2Fprojects%2F3')
+
+    const link = await screen.findByRole('link', { name: 'GitHub로 계속하기' })
+    expect(link).toHaveAttribute('href', '/api/auth/oauth2/authorization/github?next=%2Fprojects%2F3')
+    expect(screen.queryByRole('link', { name: 'Google로 계속하기' })).not.toBeInTheDocument()
+  })
+
+  it('켠 제공자가 없으면 버튼도 구분선도 없다', async () => {
+    server.use(loggedOut)
+    renderRoute('/signup')
+
+    expect(await screen.findByRole('button', { name: '가입하기' })).toBeInTheDocument()
+    expect(screen.queryByText('또는')).not.toBeInTheDocument()
+  })
+})
+
 describe('회원가입', () => {
   async function fill(values: Partial<Record<string, string>>) {
     const labels: Record<string, string> = {
