@@ -50,3 +50,8 @@ export function login(email: string, password: string): Promise<User> {
 export function logout(): Promise<void> {
   return apiFetch('/auth/logout', { method: 'POST' })
 }
+
+/** 켜져 있는 소셜 로그인 제공자 (API 0-5) */
+export function fetchOAuthProviders(): Promise<{ providers: string[] }> {
+  return apiFetch<{ providers: string[] }>('/auth/oauth2/providers')
+}

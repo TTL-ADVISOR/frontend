@@ -19,4 +19,8 @@ export const loggedOut = http.get('/api/auth/me', () =>
  * 기본 핸들러: 로그인한 사용자. 테스트별로 server.use(...)로 덮어쓴다.
  * resetHandlers()는 이 기본값으로 돌아간다.
  */
-export const server = setupServer(http.get('/api/auth/me', () => HttpResponse.json(testUser)))
+export const server = setupServer(
+  http.get('/api/auth/me', () => HttpResponse.json(testUser)),
+  // 기본은 소셜 로그인이 꺼진 서버
+  http.get('/api/auth/oauth2/providers', () => HttpResponse.json({ providers: [] })),
+)
