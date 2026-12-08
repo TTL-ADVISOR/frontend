@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import type { ProjectSummary } from '../../api/projects'
+import Icon from '../../components/Icon'
 import { formatDateTime } from '../../lib/format'
 
 type Sort = 'recent' | 'name'
@@ -40,20 +41,26 @@ export default function ProjectList({ projects }: { projects: ProjectSummary[] }
   return (
     <div className="stack project-table-wrap">
       <div className="list-toolbar">
-        <input
-          type="search"
-          className="input list-toolbar__search"
-          placeholder="이름으로 찾기"
-          aria-label="프로젝트 검색"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
+        <div className="list-toolbar__search">
+          <Icon name="search" className="list-toolbar__icon" />
+          <input
+            type="search"
+            className="input"
+            placeholder="이름으로 찾기"
+            aria-label="프로젝트 검색"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
         <label className="list-toolbar__sort">
           <span className="muted">정렬</span>
-          <select className="input" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
-            <option value="recent">최근 만든 순</option>
-            <option value="name">이름순</option>
-          </select>
+          <span className="list-toolbar__select">
+            <select className="input" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+              <option value="recent">최근 만든 순</option>
+              <option value="name">이름순</option>
+            </select>
+            <Icon name="chevronDown" className="list-toolbar__icon" />
+          </span>
         </label>
       </div>
 
@@ -66,11 +73,11 @@ export default function ProjectList({ projects }: { projects: ProjectSummary[] }
           <thead>
             <tr>
               <th scope="col">프로젝트</th>
-              <th scope="col">상태</th>
+              <th scope="col" className="project-table__status">상태</th>
               <th scope="col" className="project-table__num">
                 업로드
               </th>
-              <th scope="col">만든 날</th>
+              <th scope="col" className="project-table__date">만든 날</th>
             </tr>
           </thead>
           <tbody>
@@ -83,7 +90,7 @@ export default function ProjectList({ projects }: { projects: ProjectSummary[] }
                       {project.name}
                     </Link>
                   </th>
-                  <td>
+                  <td className="project-table__status">
                     <span className={`project-status project-status--${status.tone}`}>{status.label}</span>
                   </td>
                   <td className="project-table__num">{project.uploadCount}개</td>
