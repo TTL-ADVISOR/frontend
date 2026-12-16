@@ -1,4 +1,5 @@
 import { ApiError } from '../api/client'
+import { UNKNOWN_ERROR_MESSAGE } from '../api/messages'
 
 export function Loading({ label = '불러오는 중…' }: { label?: string }) {
   return (
@@ -9,7 +10,7 @@ export function Loading({ label = '불러오는 중…' }: { label?: string }) {
 }
 
 export function ErrorMessage({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const message = error instanceof ApiError ? error.message : '알 수 없는 오류가 발생했습니다.'
+  const message = error instanceof ApiError ? error.message : UNKNOWN_ERROR_MESSAGE
   return (
     <div role="alert" className="notice notice--error">
       <p>{message}</p>
