@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  createExplanation,
   exportAnalysis,
   getAnalysis,
   getEndpointResult,
+  getExplanation,
   isAnalysisRunning,
   runAnalysis,
   type ExportFormat,
@@ -37,6 +39,27 @@ export function useEndpointResult(analysisId: number, resultId: number) {
     queryKey: analysisKeys.endpoint(analysisId, resultId),
     queryFn: () => getEndpointResult(analysisId, resultId),
     staleTime: Infinity,
+  })
+}
+
+const explanationKey = (analysisId: number, resultId: number) =>
+  [...analysisKeys.endpoint(analysisId, resultId), 'explanation'] as const
+
+/** 만들어 둔 AI 설명과 기능이 켜져 있는지 */
+export function useExplanation(analysisId: number, resultId: number) {
+  return useQuery({
+    queryKey: explanationKey(analysisId, resultId),
+    queryFn: () => getExplanation(analysisId, resultId),
+    staleTime: Infinity,
+  })
+}
+
+/** AI 설명을 만들고, 받은 설명을 바로 화면에 넣는다 */
+export function useCreateExplanation(analysisId: number, resultId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => createExplanation(analysisId, resultId),
+    onSuccess: (state) => queryClient.setQueryData(explanationKey(analysisId, resultId), state),
   })
 }
 

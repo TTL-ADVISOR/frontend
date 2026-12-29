@@ -24,7 +24,7 @@ export default function EndpointDetailPage() {
         <code>{endpointName(detail.data)}</code>
       </h2>
       {isDone(analysis.data) && (
-        <EndpointDetail key={resultId} detail={detail.data} analysisParams={analysis.data.params} />
+        <EndpointDetail key={resultId} analysisId={analysisId} detail={detail.data} analysisParams={analysis.data.params} />
       )}
     </section>
   )

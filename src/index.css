@@ -4209,3 +4209,49 @@ code.how__sample {
   max-height: 420px;
   overflow: auto;
 }
+
+/* AI 설명: 규칙이 정한 추천(위)과 섞이지 않게 옅은 면으로 구분한다 */
+.ai-explanation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--gray-50);
+}
+
+.ai-explanation p,
+.ai-explanation dl,
+.ai-explanation dd {
+  margin: 0;
+}
+
+.ai-explanation__summary {
+  font-weight: 600;
+}
+
+.ai-explanation__parts {
+  display: grid;
+  gap: 12px;
+}
+
+.ai-explanation__parts dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-soft);
+}
+
+.ai-explanation__parts dd {
+  margin-top: 2px;
+  max-width: 72ch;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-text-soft);
+}
+
+.ai-explanation__note {
+  max-width: 72ch;
+  font-size: 0.8125rem;
+  color: var(--gray-600);
+}

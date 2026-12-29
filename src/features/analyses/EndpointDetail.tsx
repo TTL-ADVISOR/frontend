@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { AnalysisParams, CurvePoint, EndpointDetail as Detail } from '../../api/analyses'
+import AiExplanation from './AiExplanation'
 import CurveChart from './CurveChart'
 import {
   formatBytes,
@@ -13,12 +14,13 @@ import {
 import { DEFAULT_PARAMS, exceedsStaleness, exceedsStaleRate, recommend, type RecommendParams } from './recommend'
 
 interface Props {
+  analysisId: number
   detail: Detail
   analysisParams: AnalysisParams
 }
 
 /** 엔드포인트 하나: 추천과 근거 → 허용 staleness 슬라이더 → 곡선 → TTL별 값 표 */
-export default function EndpointDetail({ detail, analysisParams }: Props) {
+export default function EndpointDetail({ analysisId, detail, analysisParams }: Props) {
   // 슬라이더를 움직이기 전에는 undefined. 서버가 준 판정과 근거를 그대로 보여 준다
   const [chosen, setChosen] = useState<number | null>()
   const staleness = chosen === undefined ? detail.maxStalenessSec : chosen
@@ -75,6 +77,8 @@ export default function EndpointDetail({ detail, analysisParams }: Props) {
           </dl>
         )}
       </section>
+
+      <AiExplanation analysisId={analysisId} resultId={detail.id} />
 
       <dl className="stat-strip analysis-stats endpoint-stats" aria-label="엔드포인트 요약">
         <Stat label="요청 수" value={formatCount(detail.requestCount)} />

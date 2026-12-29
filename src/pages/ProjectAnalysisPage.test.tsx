@@ -249,6 +249,52 @@ describe('엔드포인트 상세', () => {
   })
 })
 
+describe('AI 설명', () => {
+  const open = (ai: AnalysisMockOptions['ai'] = {}) => {
+    setup({ latestAnalysisId: 7, analyses: { ...done, ai } })
+    return renderRoute('/projects/1/analysis/7/endpoints/31')
+  }
+
+  it('버튼을 눌러야 만들고, 보내는 값과 AI가 쓴 글임을 알린다', async () => {
+    let posts = 0
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'POST') posts += 1
+    })
+    open()
+    const region = await screen.findByRole('region', { name: 'AI 설명' })
+    expect(region).toHaveTextContent('원본 로그는 보내지 않아요')
+    expect(posts).toBe(0)
+
+    await userEvent.click(within(region).getByRole('button', { name: 'AI 설명 만들기' }))
+
+    expect(await within(region).findByText('이 경로는 응답을 잠깐 저장해 두면 효과가 커요.')).toBeInTheDocument()
+    expect(region).toHaveTextContent('AI(gemini-3.8-flash)가')
+    expect(within(region).queryByRole('button')).not.toBeInTheDocument()
+    expect(posts).toBe(1)
+  })
+
+  it('실패하면 이유와 다시 시도를 보여 주고 추천은 그대로 둔다', async () => {
+    open({ createError: { status: 429, code: 'AI_RATE_LIMITED' } })
+    await userEvent.click(await screen.findByRole('button', { name: 'AI 설명 만들기' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('AI 사용량 한도에 도달했어요')
+    expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: '추천' })).toHaveTextContent('추천 TTL')
+  })
+
+  it('서버에서 꺼져 있으면 영역을 숨긴다', async () => {
+    let checked = false
+    server.events.on('response:mocked', ({ request }) => {
+      if (request.url.endsWith('/explanation')) checked = true
+    })
+    open({ enabled: false })
+    await screen.findByRole('region', { name: '추천' })
+    await vi.waitFor(() => expect(checked).toBe(true))
+
+    expect(screen.queryByRole('region', { name: 'AI 설명' })).not.toBeInTheDocument()
+  })
+})
+
 describe('설정 내보내기', () => {
   const code = () => screen.getByLabelText('추천 설정', { selector: 'pre' })
 
