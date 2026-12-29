@@ -115,6 +115,31 @@ export function getEndpointResult(analysisId: number, resultId: number): Promise
   return apiFetch(`/analyses/${analysisId}/endpoints/${resultId}`)
 }
 
+/** 4-6 AI가 쓴 설명 */
+export interface Explanation {
+  summary: string
+  reasoning: string
+  caution: string
+  model: string
+  createdAt: string
+}
+
+export interface ExplanationState {
+  /** 서버에 AI 키가 있어 새 설명을 만들 수 있는지 */
+  enabled: boolean
+  explanation: Explanation | null
+}
+
+/** 4-6 만들어 둔 AI 설명. AI를 부르지 않는다 */
+export function getExplanation(analysisId: number, resultId: number): Promise<ExplanationState> {
+  return apiFetch(`/analyses/${analysisId}/endpoints/${resultId}/explanation`)
+}
+
+/** 4-7 AI 설명 만들기. 이미 있으면 저장된 설명을 받는다 */
+export function createExplanation(analysisId: number, resultId: number): Promise<ExplanationState> {
+  return apiFetch(`/analyses/${analysisId}/endpoints/${resultId}/explanation`, { method: 'POST' })
+}
+
 export type ExportFormat = 'yaml' | 'json'
 /** CACHE: 추천만, ALL: 캐시하지 않을 엔드포인트도 사유와 함께 */
 export type ExportVerdict = 'CACHE' | 'ALL'

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { Analysis } from '../api/analyses'
+import type { Analysis, ExplanationState } from '../api/analyses'
 import { doneAnalysis, endpointDetail, exportText, unfinishedAnalysis } from './analysisData'
 
 const error = (status: number, code: string, message: string, details: Record<string, unknown> = {}) =>
@@ -25,6 +25,8 @@ export interface AnalysisMockOptions {
   nextId?: number
   /** 새로 실행한 분석이 끝나기까지 조회 수와 결과 */
   newRun?: Pick<MockRun, 'pollsUntilFinished' | 'outcome' | 'failureReason'>
+  /** AI 설명. 생략하면 켜져 있고 아직 만든 설명이 없다. createError를 주면 만들기가 그 오류로 실패한다 */
+  ai?: { enabled?: boolean; createError?: { status: number; code: string } }
   /** 분석을 새로 만들었을 때 (개발용 목이 프로젝트의 가장 최근 분석을 바꾸는 데 쓴다) */
   onCreated?: (run: { id: number; uploadId: number }) => void
 }
@@ -38,6 +40,8 @@ export function analysisHandlers(options: AnalysisMockOptions = {}) {
   for (const run of options.runs ?? []) runs.set(run.id, { ...run, polls: 0 })
   const unparsed = new Set(options.unparsedUploadIds ?? [])
   let nextId = options.nextId ?? 100
+  const aiEnabled = options.ai?.enabled ?? true
+  const explanations = new Map<number, ExplanationState['explanation']>()
 
   const stateOf = (run: MockRun): Analysis => {
     if (run.polls >= run.pollsUntilFinished) {
@@ -87,6 +91,24 @@ export function analysisHandlers(options: AnalysisMockOptions = {}) {
       const detail = endpointDetail(Number(params.resultId))
       if (!detail) return error(404, 'ENDPOINT_RESULT_NOT_FOUND', '엔드포인트 결과를 찾을 수 없습니다.')
       return HttpResponse.json(detail)
+    }),
+
+    http.get('/api/analyses/:analysisId/endpoints/:resultId/explanation', ({ params }) =>
+      HttpResponse.json({ enabled: aiEnabled, explanation: explanations.get(Number(params.resultId)) ?? null }),
+    ),
+
+    http.post('/api/analyses/:analysisId/endpoints/:resultId/explanation', ({ params }) => {
+      const failure = options.ai?.createError
+      if (failure) return error(failure.status, failure.code, '실패')
+      const explanation = {
+        summary: '이 경로는 응답을 잠깐 저장해 두면 효과가 커요.',
+        reasoning: 'TTL을 더 늘려도 히트율은 조금만 오르고, 오래된 데이터를 보여 줄 가능성은 커져요.',
+        caution: '데이터를 수정하는 API에서 이 경로의 캐시를 함께 지우는지 확인해 주세요.',
+        model: 'gemini-3.8-flash',
+        createdAt: '2026-12-29T02:00:00.000Z',
+      }
+      explanations.set(Number(params.resultId), explanation)
+      return HttpResponse.json({ enabled: aiEnabled, explanation })
     }),
 
     http.get('/api/analyses/:analysisId/export', ({ params, request }) => {
